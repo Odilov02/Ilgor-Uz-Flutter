@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import '../../core/ui.dart';
 
 import '../../core/context_ext.dart';
 import '../../core/format.dart';
@@ -33,7 +33,7 @@ class SaleDetailScreen extends StatelessWidget {
         actions: [
           if (context.user.canDelete)
             IconButton(
-              tooltip: "O'chirish",
+              tooltip: tr("O'chirish"),
               icon: const Icon(Icons.delete_outline),
               onPressed: () => _delete(context, sale),
             ),

@@ -1,11 +1,14 @@
-import 'package:material_ui/material_ui.dart';
+import '../../core/ui.dart';
+
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart' as m show Text;
 import 'package:provider/provider.dart';
 
 import '../../core/app_config.dart';
 import '../../core/auth_controller.dart';
 import '../../core/context_ext.dart';
 import '../../core/format.dart';
+import '../../core/i18n/translator.dart';
 import '../../widgets/common.dart';
 import '../../widgets/form_fields.dart';
 import '../auth/server_dialog.dart';
@@ -70,6 +73,19 @@ class ProfileScreen extends StatelessWidget {
                 onChanged: config.setDark,
               ),
               ListTile(
+                leading: const Icon(Icons.language),
+                title: const Text('Til'),
+                trailing: DropdownButton<AppLang>(
+                  value: config.lang,
+                  underline: const SizedBox.shrink(),
+                  onChanged: (lang) => lang == null ? null : config.setLang(lang),
+                  items: [
+                    for (final lang in AppLang.values)
+                      DropdownMenuItem(value: lang, child: m.Text(lang.title)), // til nomi tarjima qilinmaydi
+                  ],
+                ),
+              ),
+              ListTile(
                 leading: const Icon(Icons.dns_outlined),
                 title: const Text('Server manzili'),
                 subtitle: Text(config.serverUrl),
@@ -123,15 +139,15 @@ class _ProfileFormScreenState extends State<_ProfileFormScreen> {
       TextFormField(
         controller: _name,
         textCapitalization: TextCapitalization.words,
-        decoration: const InputDecoration(labelText: 'Ism'),
-        validator: (value) => (value ?? '').trim().isEmpty ? 'Ismni kiriting' : null,
+        decoration: InputDecoration(labelText: tr('Ism')),
+        validator: (value) => (value ?? '').trim().isEmpty ? tr('Ismni kiriting') : null,
       ),
       TextFormField(
         controller: _phone,
         keyboardType: TextInputType.phone,
         inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(9)],
-        decoration: const InputDecoration(labelText: 'Telefon', prefixText: '+998 '),
-        validator: (value) => (value ?? '').length == 9 ? null : '9 ta raqam kiriting',
+        decoration: InputDecoration(labelText: tr('Telefon'), prefixText: '+998 '),
+        validator: (value) => (value ?? '').length == 9 ? null : tr('9 ta raqam kiriting'),
       ),
     ],
   );
@@ -169,20 +185,20 @@ class _PasswordFormScreenState extends State<_PasswordFormScreen> {
       TextFormField(
         controller: _current,
         obscureText: true,
-        decoration: const InputDecoration(labelText: 'Joriy parol'),
-        validator: (value) => (value ?? '').isEmpty ? 'Kiriting' : null,
+        decoration: InputDecoration(labelText: tr('Joriy parol')),
+        validator: (value) => (value ?? '').isEmpty ? tr('Kiriting') : null,
       ),
       TextFormField(
         controller: _next,
         obscureText: true,
-        decoration: const InputDecoration(labelText: 'Yangi parol'),
-        validator: (value) => (value ?? '').length < 4 ? "Kamida 4 ta belgi bo'lsin" : null,
+        decoration: InputDecoration(labelText: tr('Yangi parol')),
+        validator: (value) => (value ?? '').length < 4 ? tr("Kamida 4 ta belgi bo'lsin") : null,
       ),
       TextFormField(
         controller: _repeat,
         obscureText: true,
-        decoration: const InputDecoration(labelText: 'Yangi parol (takror)'),
-        validator: (value) => value == _next.text ? null : 'Parollar bir xil emas',
+        decoration: InputDecoration(labelText: tr('Yangi parol (takror)')),
+        validator: (value) => value == _next.text ? null : tr('Parollar bir xil emas'),
       ),
     ],
   );

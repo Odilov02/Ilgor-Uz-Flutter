@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import '../../core/ui.dart';
 
 import '../../core/context_ext.dart';
 import '../../core/format.dart';
@@ -111,7 +111,7 @@ class _WorkFormScreenState extends State<WorkFormScreen> {
         if (_product == null)
           TextFormField(
             controller: _title,
-            decoration: const InputDecoration(labelText: 'Ish nomi (ixtiyoriy)'),
+            decoration: InputDecoration(labelText: tr('Ish nomi (ixtiyoriy)')),
           ),
         Text(
           'Hisoblanadi: ${formatMoney(_amount)}',

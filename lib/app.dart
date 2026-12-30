@@ -1,4 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import 'core/ui.dart';
+
 import 'package:provider/provider.dart';
 
 import 'core/api_client.dart';
@@ -29,7 +30,8 @@ class IlgorUzApp extends StatelessWidget {
       builder: (context, config, auth, _) => MaterialApp(
         // kirish holati o'zgarsa, navigatsiya yangidan quriladi: chiqilganda (yoki seans tugaganda)
         // ochiq qolgan ekranlar kirish oynasi ustida qolib ketmaydi
-        key: ValueKey(auth.status),
+        // til almashganda ham shunday: barcha ekranlar yangi tilda qayta chiziladi
+        key: ValueKey((auth.status, config.lang)),
         title: 'IlgorUz',
         debugShowCheckedModeBanner: false,
         theme: buildTheme(Brightness.light),

@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import '../core/ui.dart';
 
 import '../core/api_exception.dart';
 import 'common.dart';

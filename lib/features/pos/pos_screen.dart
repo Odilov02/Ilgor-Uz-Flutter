@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import '../../core/ui.dart';
 
 import 'package:provider/provider.dart';
 
@@ -57,8 +57,8 @@ class _PosScreenState extends State<PosScreen> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
           child: TextField(
-            decoration: const InputDecoration(
-              hintText: 'Mahsulot qidirish',
+            decoration: InputDecoration(
+              hintText: tr('Mahsulot qidirish'),
               prefixIcon: Icon(Icons.search),
               isDense: true,
             ),

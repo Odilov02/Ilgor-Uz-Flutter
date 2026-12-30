@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import '../../core/ui.dart';
 
 import '../../core/context_ext.dart';
 import '../../core/format.dart';
@@ -125,7 +125,7 @@ class _LeadCard extends StatelessWidget {
                 ),
                 TextButton.icon(onPressed: onNote, icon: const Icon(Icons.edit_outlined), label: const Text('Izoh')),
                 if (onDelete != null)
-                  IconButton(onPressed: onDelete, icon: const Icon(Icons.delete_outline), tooltip: "O'chirish"),
+                  IconButton(onPressed: onDelete, icon: const Icon(Icons.delete_outline), tooltip: tr("O'chirish")),
               ],
             ),
           ],

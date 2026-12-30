@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'ui.dart';
 
 const _seed = Color(0xFF2563EB);
 

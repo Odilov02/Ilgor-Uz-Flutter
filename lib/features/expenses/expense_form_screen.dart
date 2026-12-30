@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import '../../core/ui.dart';
 
 import '../../core/context_ext.dart';
 import '../../core/format.dart';
@@ -77,7 +77,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
         AccountSelector(value: _account, onChanged: (account) => setState(() => _account = account)),
         TextFormField(
           controller: _note,
-          decoration: const InputDecoration(labelText: 'Izoh'),
+          decoration: InputDecoration(labelText: tr('Izoh')),
         ),
         if (widget.expense != null && context.user.canDelete)
           TextButton.icon(

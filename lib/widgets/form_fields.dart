@@ -1,4 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import '../core/ui.dart';
+
 import 'package:flutter/services.dart';
 
 import '../core/format.dart';
@@ -28,14 +29,14 @@ class NumberField extends StatelessWidget {
     controller: controller,
     keyboardType: const TextInputType.numberWithOptions(decimal: true),
     inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9., ]'))],
-    decoration: InputDecoration(labelText: label, suffixText: suffix),
+    decoration: InputDecoration(labelText: tr(label), suffixText: suffix == null ? null : tr(suffix!)),
     onChanged: onChanged,
     validator: (text) {
       final value = text?.trim() ?? '';
       if (value.isEmpty) return required ? 'Kiriting' : null;
       final number = parseNumber(value);
-      if (number == null) return "Son noto'g'ri";
-      if (number < 0 || (number == 0 && !allowZero)) return "Noldan katta bo'lsin";
+      if (number == null) return tr("Son noto'g'ri");
+      if (number < 0 || (number == 0 && !allowZero)) return tr("Noldan katta bo'lsin");
       return null;
     },
   );
@@ -62,7 +63,7 @@ class DateField extends StatelessWidget {
       if (picked != null) onChanged(picked);
     },
     child: InputDecorator(
-      decoration: InputDecoration(labelText: label, suffixIcon: const Icon(Icons.calendar_today_outlined)),
+      decoration: InputDecoration(labelText: tr(label), suffixIcon: const Icon(Icons.calendar_today_outlined)),
       child: Text(formatDate(value)),
     ),
   );
@@ -110,7 +111,7 @@ class PickerField<T> extends StatelessWidget {
   Widget build(BuildContext context) => DropdownButtonFormField<T>(
     initialValue: value,
     isExpanded: true,
-    decoration: InputDecoration(labelText: label),
+    decoration: InputDecoration(labelText: tr(label)),
     items: [
       for (final item in items)
         DropdownMenuItem(
@@ -119,7 +120,7 @@ class PickerField<T> extends StatelessWidget {
         ),
     ],
     onChanged: onChanged,
-    validator: (selected) => required && selected == null ? 'Tanlang' : null,
+    validator: (selected) => required && selected == null ? tr('Tanlang') : null,
   );
 }
 

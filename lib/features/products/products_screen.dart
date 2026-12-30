@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import '../../core/ui.dart';
 
 import '../../core/context_ext.dart';
 import '../../core/format.dart';
@@ -29,7 +29,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
       title: const Text('Mahsulotlar'),
       actions: [
         IconButton(
-          tooltip: 'Faqat kam qolganlar',
+          tooltip: tr('Faqat kam qolganlar'),
           isSelected: _lowOnly,
           icon: const Icon(Icons.warning_amber_outlined),
           selectedIcon: const Icon(Icons.warning_amber_rounded),
@@ -41,7 +41,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
           child: TextField(
-            decoration: const InputDecoration(hintText: 'Qidirish', prefixIcon: Icon(Icons.search), isDense: true),
+            decoration: InputDecoration(hintText: tr('Qidirish'), prefixIcon: Icon(Icons.search), isDense: true),
             onChanged: (text) => setState(() => _search = text.trim().toLowerCase()),
           ),
         ),

@@ -1,13 +1,20 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Ilova sozlamalari: server manzili va mavzu. Qurilmada saqlanadi.
+import 'i18n/translator.dart';
+
+/// Ilova sozlamalari: server manzili, mavzu va til. Qurilmada saqlanadi.
 class AppConfig extends ChangeNotifier {
   AppConfig(this._prefs);
 
   static const _serverKey = 'server_url';
   static const _darkKey = 'dark_theme';
   static const _phoneKey = 'remembered_phone';
+  static const _langKey = 'lang';
+  static const _dictionaryAsset = 'assets/i18n.json';
 
   /// Ishlab turgan server. Mahalliy backend bilan ishlash uchun manzilni ilovada o'zgartiring
   /// (Android emulyatorida kompyuterning `localhost`i — http://10.0.2.2:5080) yoki yig'ishda
@@ -19,7 +26,29 @@ class AppConfig extends ChangeNotifier {
 
   final SharedPreferences _prefs;
 
-  static Future<AppConfig> load() async => AppConfig(await SharedPreferences.getInstance());
+  static Future<AppConfig> load() async {
+    final config = AppConfig(await SharedPreferences.getInstance());
+    await config._applyLang(config.lang);
+    return config;
+  }
+
+  /// Interfeys tili (sukut bo'yicha — o'zbekcha).
+  AppLang get lang => AppLang.parse(_prefs.getString(_langKey));
+
+  Future<void> setLang(AppLang value) async {
+    await _prefs.setString(_langKey, value.code);
+    await _applyLang(value);
+    notifyListeners();
+  }
+
+  /// Ruscha va inglizcha uchun lug'at faqat kerak bo'lganda o'qiladi.
+  Future<void> _applyLang(AppLang value) async {
+    final needsDictionary = value == AppLang.ru || value == AppLang.en;
+    I18n.use(
+      value,
+      needsDictionary ? jsonDecode(await rootBundle.loadString(_dictionaryAsset)) as Map<String, dynamic> : null,
+    );
+  }
 
   String get serverUrl => _prefs.getString(_serverKey) ?? defaultServerUrl;
   bool get isDark => _prefs.getBool(_darkKey) ?? false;

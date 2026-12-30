@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import '../../core/ui.dart';
 
 import '../../core/context_ext.dart';
 import '../../core/format.dart';
@@ -49,7 +49,7 @@ class _PartnerDetailScreenState extends State<PartnerDetailScreen> {
           actions: [
             if (context.user.isBoss)
               IconButton(
-                tooltip: 'Tahrirlash',
+                tooltip: tr('Tahrirlash'),
                 icon: const Icon(Icons.edit_outlined),
                 onPressed: () => _open(PartnerFormScreen(partner: partner)),
               ),

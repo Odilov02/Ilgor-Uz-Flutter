@@ -1,4 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import '../../core/ui.dart';
+
 import 'package:flutter/services.dart';
 
 import '../../core/context_ext.dart';
@@ -58,24 +59,24 @@ class _PartnerFormScreenState extends State<PartnerFormScreen> {
       TextFormField(
         controller: _name,
         textCapitalization: TextCapitalization.sentences,
-        decoration: const InputDecoration(labelText: 'Nomi'),
-        validator: (value) => (value ?? '').trim().isEmpty ? 'Nomini kiriting' : null,
+        decoration: InputDecoration(labelText: tr('Nomi')),
+        validator: (value) => (value ?? '').trim().isEmpty ? tr('Nomini kiriting') : null,
       ),
       TextFormField(
         controller: _contact,
         textCapitalization: TextCapitalization.words,
-        decoration: const InputDecoration(labelText: "Mas'ul shaxs"),
+        decoration: InputDecoration(labelText: tr("Mas'ul shaxs")),
       ),
       TextFormField(
         controller: _phone,
         keyboardType: TextInputType.phone,
         inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(9)],
-        decoration: const InputDecoration(labelText: 'Telefon', prefixText: '+998 '),
-        validator: (value) => (value ?? '').isEmpty || value!.length == 9 ? null : '9 ta raqam kiriting',
+        decoration: InputDecoration(labelText: tr('Telefon'), prefixText: '+998 '),
+        validator: (value) => (value ?? '').isEmpty || value!.length == 9 ? null : tr('9 ta raqam kiriting'),
       ),
       TextFormField(
         controller: _address,
-        decoration: const InputDecoration(labelText: 'Manzil'),
+        decoration: InputDecoration(labelText: tr('Manzil')),
       ),
       NumberField(
         controller: _limit,
@@ -87,7 +88,7 @@ class _PartnerFormScreenState extends State<PartnerFormScreen> {
       TextFormField(
         controller: _note,
         maxLines: 2,
-        decoration: const InputDecoration(labelText: 'Izoh'),
+        decoration: InputDecoration(labelText: tr('Izoh')),
       ),
     ],
   );

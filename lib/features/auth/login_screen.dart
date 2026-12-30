@@ -1,10 +1,13 @@
-import 'package:material_ui/material_ui.dart';
+import '../../core/ui.dart';
+
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart' as m show Text;
 import 'package:provider/provider.dart';
 
 import '../../core/api_exception.dart';
 import '../../core/app_config.dart';
 import '../../core/auth_controller.dart';
+import '../../core/i18n/translator.dart';
 import 'server_dialog.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -57,8 +60,18 @@ class _LoginScreenState extends State<LoginScreen> {
     return Scaffold(
       appBar: AppBar(
         actions: [
+          PopupMenuButton<AppLang>(
+            tooltip: tr('Til'),
+            icon: const Icon(Icons.language),
+            initialValue: context.watch<AppConfig>().lang,
+            onSelected: context.read<AppConfig>().setLang,
+            itemBuilder: (context) => [
+              for (final lang in AppLang.values)
+                PopupMenuItem(value: lang, child: m.Text(lang.title)), // til nomi tarjima qilinmaydi
+            ],
+          ),
           IconButton(
-            tooltip: 'Server manzili',
+            tooltip: tr('Server manzili'),
             icon: const Icon(Icons.dns_outlined),
             onPressed: () => showServerDialog(context),
           ),
@@ -92,12 +105,12 @@ class _LoginScreenState extends State<LoginScreen> {
                     keyboardType: TextInputType.phone,
                     autofillHints: const [AutofillHints.username],
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(9)],
-                    decoration: const InputDecoration(
-                      labelText: 'Telefon raqam',
+                    decoration: InputDecoration(
+                      labelText: tr('Telefon raqam'),
                       prefixText: '+998 ',
                       prefixIcon: Icon(Icons.phone_outlined),
                     ),
-                    validator: (value) => (value ?? '').length == 9 ? null : "9 ta raqam kiriting",
+                    validator: (value) => (value ?? '').length == 9 ? null : tr("9 ta raqam kiriting"),
                   ),
                   const SizedBox(height: 14),
                   TextFormField(
@@ -106,14 +119,14 @@ class _LoginScreenState extends State<LoginScreen> {
                     autofillHints: const [AutofillHints.password],
                     onFieldSubmitted: (_) => _submit(),
                     decoration: InputDecoration(
-                      labelText: 'Parol',
+                      labelText: tr('Parol'),
                       prefixIcon: const Icon(Icons.lock_outline),
                       suffixIcon: IconButton(
                         icon: Icon(_showPassword ? Icons.visibility_off_outlined : Icons.visibility_outlined),
                         onPressed: () => setState(() => _showPassword = !_showPassword),
                       ),
                     ),
-                    validator: (value) => (value ?? '').isEmpty ? 'Parolni kiriting' : null,
+                    validator: (value) => (value ?? '').isEmpty ? tr('Parolni kiriting') : null,
                   ),
                   if (_error != null) ...[
                     const SizedBox(height: 14),

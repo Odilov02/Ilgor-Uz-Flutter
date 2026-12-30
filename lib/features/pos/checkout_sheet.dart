@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import '../../core/ui.dart';
 
 import 'package:provider/provider.dart';
 
@@ -131,7 +131,7 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
                   children: [
                     Expanded(child: Text('Savatcha', style: theme.textTheme.titleLarge)),
                     IconButton(
-                      tooltip: 'Yopish',
+                      tooltip: tr('Yopish'),
                       icon: const Icon(Icons.close),
                       onPressed: _saving ? null : () => Navigator.pop(context),
                     ),
@@ -211,7 +211,7 @@ class _CartLineTile extends StatelessWidget {
           controller: controller,
           autofocus: true,
           keyboardType: TextInputType.number,
-          decoration: const InputDecoration(labelText: 'Narxi', suffixText: "so'm"),
+          decoration: InputDecoration(labelText: tr('Narxi'), suffixText: tr("so'm")),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('Bekor qilish')),
