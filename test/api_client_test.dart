@@ -69,23 +69,68 @@ void main() {
     expect(await tokens.read(), isNull);
   });
 
+  test('token yangilashdagi vaqtinchalik xatolik seansni tugatmaydi', () async {
+    final tokens = MemoryTokenStore();
+    await tokens.write('refresh-1');
+    var lost = false;
+
+    final api = _client(
+      MockClient((request) async => request.url.path == '/api/auth/refresh' ? _json({}, 503) : _json({}, 401)),
+      tokens,
+    )..onSessionLost = () => lost = true;
+
+    await expectLater(api.get('products'), throwsA(isA<ApiException>().having((e) => e.statusCode, 'kod', 503)));
+    expect(lost, isFalse);
+    expect(await tokens.read(), 'refresh-1'); // internet qaytgach, shu token bilan davom etiladi
+
+    // ilova ochilishida ham xuddi shunday: xatolik tashlanadi, token saqlanadi
+    await expectLater(api.restoreSession(), throwsA(isA<ApiException>()));
+    expect(await tokens.read(), 'refresh-1');
+  });
+
+  test('chiqishda yangilash tokeni serverda bekor qilinadi', () async {
+    final tokens = MemoryTokenStore();
+    await tokens.write('refresh-1');
+    Object? sent;
+
+    final api = _client(
+      MockClient((request) async {
+        if (request.url.path == '/api/auth/logout') sent = jsonDecode(request.body);
+        return http.Response('', 204);
+      }),
+      tokens,
+    );
+
+    await api.logout();
+    expect(sent, {'refreshToken': 'refresh-1'});
+    expect(await tokens.read(), isNull);
+  });
+
   test('xatolik matni ProblemDetails dan olinadi', () async {
     final api = _client(
-      MockClient((request) async => switch (request.url.path) {
-            '/api/sales' => _json({'title': "Omborda yetarli emas", 'status': 409}, 409),
-            '/api/partners' => _json({
-                'title': "Ma'lumotlar noto'g'ri",
-                'errors': {
-                  'Name': ['Nomini kiriting'],
-                },
-              }, 400),
-            _ => http.Response('<html>', 502),
-          }),
+      MockClient(
+        (request) async => switch (request.url.path) {
+          '/api/sales' => _json({'title': "Omborda yetarli emas", 'status': 409}, 409),
+          '/api/partners' => _json({
+            'title': "Ma'lumotlar noto'g'ri",
+            'errors': {
+              'Name': ['Nomini kiriting'],
+            },
+          }, 400),
+          _ => http.Response('<html>', 502),
+        },
+      ),
       MemoryTokenStore(),
     );
 
-    await expectLater(api.post('sales', {}), throwsA(isA<ApiException>().having((e) => e.message, 'm', 'Omborda yetarli emas')));
-    await expectLater(api.post('partners', {}), throwsA(isA<ApiException>().having((e) => e.message, 'm', 'Nomini kiriting')));
+    await expectLater(
+      api.post('sales', {}),
+      throwsA(isA<ApiException>().having((e) => e.message, 'm', 'Omborda yetarli emas')),
+    );
+    await expectLater(
+      api.post('partners', {}),
+      throwsA(isA<ApiException>().having((e) => e.message, 'm', 'Nomini kiriting')),
+    );
     await expectLater(api.get('boshqa'), throwsA(isA<ApiException>().having((e) => e.statusCode, 's', 502)));
   });
 

@@ -2,8 +2,16 @@ import 'package:flutter/foundation.dart';
 
 import '../models/user.dart';
 import 'api_client.dart';
+import 'api_exception.dart';
 
-enum AuthStatus { restoring, signedOut, signedIn }
+enum AuthStatus {
+  restoring,
+  signedOut,
+  signedIn,
+
+  /// Saqlangan seans bor, lekin serverga ulanib bo'lmadi — qayta urinish taklif qilinadi.
+  unreachable,
+}
 
 /// Kirish holati: kim kirgan, seansni tiklash, kirish va chiqish.
 class AuthController extends ChangeNotifier {
@@ -16,15 +24,24 @@ class AuthController extends ChangeNotifier {
   AuthStatus status = AuthStatus.restoring;
   CurrentUser? user;
 
+  /// [AuthStatus.unreachable] holatida ko'rsatiladigan xabar.
+  String restoreError = '';
+
   /// Ilova ochilganda: saqlangan seans bo'lsa, tiklaydi.
   Future<void> restore() async {
+    if (status != AuthStatus.restoring) {
+      status = AuthStatus.restoring;
+      notifyListeners();
+    }
     try {
       final response = await _api.restoreSession();
       if (response != null) user = CurrentUser.fromJson(response['user'] as Json);
-    } on Exception {
-      // seans tiklanmadi — kirish oynasi ko'rsatiladi
+      status = user == null ? AuthStatus.signedOut : AuthStatus.signedIn;
+    } on ApiException catch (error) {
+      // token saqlanib qolgan: internet qaytgach, foydalanuvchi parolsiz davom etadi
+      restoreError = error.message;
+      status = AuthStatus.unreachable;
     }
-    status = user == null ? AuthStatus.signedOut : AuthStatus.signedIn;
     notifyListeners();
   }
 
@@ -37,12 +54,7 @@ class AuthController extends ChangeNotifier {
   }
 
   Future<void> logout() async {
-    try {
-      await _api.post('auth/logout');
-    } on Exception {
-      // server javob bermasa ham qurilmadan chiqamiz
-    }
-    await _api.clearSession();
+    await _api.logout();
     _forget();
   }
 

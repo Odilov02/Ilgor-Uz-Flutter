@@ -3,6 +3,8 @@
 <plist version="1.0">
 <dict>
 	<!-- ichki tarmoqdagi serverga http:// orqali ulanish uchun -->
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Ichki tarmoqdagi IlgorUz serveriga ulanish uchun</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsLocalNetworking</key>

@@ -15,7 +15,7 @@ typedef Json = Map<String, dynamic>;
 /// bilan bir marta yangilab, so'rovni qayta yuboradi. Xatoliklar [ApiException] ga aylantiriladi.
 class ApiClient {
   ApiClient({required this._baseUrl, required this._tokens, http.Client? httpClient})
-      : _http = httpClient ?? http.Client();
+    : _http = httpClient ?? http.Client();
 
   static const _timeout = Duration(seconds: 20);
   static const _noRefresh = ['auth/login', 'auth/refresh', 'auth/logout'];
@@ -43,12 +43,26 @@ class ApiClient {
     await _tokens.clear();
   }
 
+  /// Serverda yangilash tokenini bekor qiladi va qurilmadagi seansni o'chiradi.
+  /// Server javob bermasa ham qurilmadan chiqiladi.
+  Future<void> logout() async {
+    final refreshToken = await _tokens.read();
+    try {
+      if (refreshToken != null) await _send('POST', 'auth/logout', body: {'refreshToken': refreshToken});
+    } on ApiException {
+      // tarmoq yo'q yoki token allaqachon yaroqsiz — baribir chiqamiz
+    }
+    await clearSession();
+  }
+
   Future<dynamic> get(String path, {Map<String, Object?>? query}) => _send('GET', path, query: query);
   Future<dynamic> post(String path, [Object? body]) => _send('POST', path, body: body);
   Future<dynamic> put(String path, [Object? body]) => _send('PUT', path, body: body);
   Future<dynamic> delete(String path) => _send('DELETE', path);
 
-  /// Saqlangan yangilash tokeni bilan seansni tiklaydi. Muvaffaqiyatli bo'lsa `auth/refresh` javobini qaytaradi.
+  /// Saqlangan yangilash tokeni bilan seansni tiklaydi. Muvaffaqiyatli bo'lsa `auth/refresh` javobini qaytaradi;
+  /// saqlangan seans yo'q yoki token yaroqsiz bo'lsa — `null`. Vaqtinchalik xatolikda (tarmoq, server band)
+  /// [ApiException] tashlaydi va token saqlanib qoladi.
   Future<Json?> restoreSession() async {
     final refreshToken = await _tokens.read();
     if (refreshToken == null) return null;
@@ -57,11 +71,15 @@ class ApiClient {
       await saveSession(response);
       return response;
     } on ApiException catch (e) {
-      // token yaroqsiz bo'lsa unutamiz; tarmoq xatosida keyingi safar yana urinib ko'riladi
-      if (e.statusCode != null) await clearSession();
-      rethrow;
+      if (!_isRejectedToken(e)) rethrow;
+      await clearSession();
+      return null;
     }
   }
+
+  /// Server yangilash tokenini rad etdi (yaroqsiz, eskirgan yoki foydalanuvchi o'chirilgan).
+  /// Tarmoq xatosi, 429 va 5xx bunga kirmaydi — ular vaqtinchalik, token hali yaroqli bo'lishi mumkin.
+  static bool _isRejectedToken(ApiException e) => const {400, 401, 403}.contains(e.statusCode);
 
   /// Rasm va boshqa fayllarning to'liq manzili (`/uploads/...` → `http://server/uploads/...`).
   String fileUrl(String url) => url.isEmpty || url.startsWith('http') ? url : '${_baseUrl()}$url';
@@ -75,8 +93,7 @@ class ApiClient {
   }) async {
     final http.Response response;
     try {
-      final request = http.Request(method, _uri(path, query))
-        ..headers['Accept'] = 'application/json';
+      final request = http.Request(method, _uri(path, query))..headers['Accept'] = 'application/json';
       if (_accessToken != null) request.headers['Authorization'] = 'Bearer $_accessToken';
       if (body != null) {
         request.headers['Content-Type'] = 'application/json';
@@ -106,6 +123,8 @@ class ApiClient {
   /// Bir vaqtda kelgan bir nechta 401 uchun token faqat bir marta yangilanadi.
   Future<bool> _refresh() => _refreshing ??= _doRefresh().whenComplete(() => _refreshing = null);
 
+  /// `false` — seans tugagan (token yo'q yoki rad etilgan). Vaqtinchalik xatolik tashqariga uzatiladi:
+  /// internet uzilgani uchun foydalanuvchi tizimdan chiqarib yuborilmaydi.
   Future<bool> _doRefresh() async {
     final refreshToken = await _tokens.read();
     if (refreshToken == null) return false;
@@ -113,7 +132,8 @@ class ApiClient {
       await saveSession(await _send('POST', 'auth/refresh', body: {'refreshToken': refreshToken}) as Json);
       return true;
     } on ApiException catch (e) {
-      if (e.statusCode != null) await clearSession();
+      if (!_isRejectedToken(e)) rethrow;
+      await clearSession();
       return false;
     }
   }
