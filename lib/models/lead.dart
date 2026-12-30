@@ -15,15 +15,15 @@ class Lead {
   });
 
   factory Lead.fromJson(Map<String, dynamic> json) => Lead(
-        id: json['id'] as String,
-        createdAt: asDate(json['createdAt']),
-        name: asString(json['name']),
-        phone: asString(json['phone']),
-        product: asString(json['product']),
-        message: asString(json['message']),
-        status: LeadStatus.parse(json['status']),
-        note: asString(json['note']),
-      );
+    id: json['id'] as String,
+    createdAt: asDate(json['createdAt']),
+    name: asString(json['name']),
+    phone: asString(json['phone']),
+    product: asString(json['product']),
+    message: asString(json['message']),
+    status: LeadStatus.parse(json['status']),
+    note: asString(json['note']),
+  );
 
   final String id;
   final DateTime createdAt;

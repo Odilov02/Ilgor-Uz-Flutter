@@ -12,13 +12,13 @@ class SaleItem {
   });
 
   factory SaleItem.fromJson(Map<String, dynamic> json) => SaleItem(
-        productId: json['productId'] as String,
-        productName: asString(json['productName']),
-        unitName: asString(json['unitName']),
-        quantity: asDouble(json['quantity']),
-        price: asDouble(json['price']),
-        amount: asDouble(json['amount']),
-      );
+    productId: json['productId'] as String,
+    productName: asString(json['productName']),
+    unitName: asString(json['unitName']),
+    quantity: asDouble(json['quantity']),
+    price: asDouble(json['price']),
+    amount: asDouble(json['amount']),
+  );
 
   final String productId;
   final String productName;
@@ -50,23 +50,23 @@ class Sale {
   });
 
   factory Sale.fromJson(Map<String, dynamic> json) => Sale(
-        id: json['id'] as String,
-        number: asInt(json['number']),
-        date: asDate(json['date']),
-        createdAt: asDate(json['createdAt']),
-        type: SaleType.parse(json['type']),
-        partnerId: json['partnerId'] as String?,
-        partnerName: asString(json['partnerName']),
-        account: AccountType.tryParse(json['account']),
-        subtotal: asDouble(json['subtotal']),
-        discount: asDouble(json['discount']),
-        total: asDouble(json['total']),
-        quantity: asDouble(json['quantity']),
-        sellerName: asString(json['sellerName']),
-        note: asString(json['note']),
-        items: asList(json['items'], SaleItem.fromJson),
-        paidWithSale: asDouble(json['paidWithSale']),
-      );
+    id: json['id'] as String,
+    number: asInt(json['number']),
+    date: asDate(json['date']),
+    createdAt: asDate(json['createdAt']),
+    type: SaleType.parse(json['type']),
+    partnerId: json['partnerId'] as String?,
+    partnerName: asString(json['partnerName']),
+    account: AccountType.tryParse(json['account']),
+    subtotal: asDouble(json['subtotal']),
+    discount: asDouble(json['discount']),
+    total: asDouble(json['total']),
+    quantity: asDouble(json['quantity']),
+    sellerName: asString(json['sellerName']),
+    note: asString(json['note']),
+    items: asList(json['items'], SaleItem.fromJson),
+    paidWithSale: asDouble(json['paidWithSale']),
+  );
 
   final String id;
   final int number;

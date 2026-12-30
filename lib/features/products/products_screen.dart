@@ -25,43 +25,43 @@ class _ProductsScreenState extends State<ProductsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(
-          title: const Text('Mahsulotlar'),
-          actions: [
-            IconButton(
-              tooltip: 'Faqat kam qolganlar',
-              isSelected: _lowOnly,
-              icon: const Icon(Icons.warning_amber_outlined),
-              selectedIcon: const Icon(Icons.warning_amber_rounded),
-              onPressed: () => setState(() => _lowOnly = !_lowOnly),
-            ),
-          ],
-          bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(60),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-              child: TextField(
-                decoration: const InputDecoration(hintText: 'Qidirish', prefixIcon: Icon(Icons.search), isDense: true),
-                onChanged: (text) => setState(() => _search = text.trim().toLowerCase()),
-              ),
-            ),
+    appBar: AppBar(
+      title: const Text('Mahsulotlar'),
+      actions: [
+        IconButton(
+          tooltip: 'Faqat kam qolganlar',
+          isSelected: _lowOnly,
+          icon: const Icon(Icons.warning_amber_outlined),
+          selectedIcon: const Icon(Icons.warning_amber_rounded),
+          onPressed: () => setState(() => _lowOnly = !_lowOnly),
+        ),
+      ],
+      bottom: PreferredSize(
+        preferredSize: const Size.fromHeight(60),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+          child: TextField(
+            decoration: const InputDecoration(hintText: 'Qidirish', prefixIcon: Icon(Icons.search), isDense: true),
+            onChanged: (text) => setState(() => _search = text.trim().toLowerCase()),
           ),
         ),
-        body: AsyncView<List<Product>>(
-          load: CatalogApi(context.api).products,
-          builder: (context, products) {
-            final visible = products.where(_matches).toList();
-            if (visible.isEmpty) {
-              return const EmptyState(icon: Icons.inventory_2_outlined, text: 'Mahsulot topilmadi');
-            }
-            return ListView.separated(
-              itemCount: visible.length,
-              separatorBuilder: (_, _) => const Divider(height: 1),
-              itemBuilder: (context, index) => _ProductTile(visible[index]),
-            );
-          },
-        ),
-      );
+      ),
+    ),
+    body: AsyncView<List<Product>>(
+      load: CatalogApi(context.api).products,
+      builder: (context, products) {
+        final visible = products.where(_matches).toList();
+        if (visible.isEmpty) {
+          return const EmptyState(icon: Icons.inventory_2_outlined, text: 'Mahsulot topilmadi');
+        }
+        return ListView.separated(
+          itemCount: visible.length,
+          separatorBuilder: (_, _) => const Divider(height: 1),
+          itemBuilder: (context, index) => _ProductTile(visible[index]),
+        );
+      },
+    ),
+  );
 }
 
 class _ProductTile extends StatelessWidget {

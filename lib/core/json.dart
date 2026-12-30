@@ -12,5 +12,6 @@ DateTime asDate(Object? value) => DateTime.parse(value as String).toLocal();
 
 DateTime? asDateOrNull(Object? value) => value == null ? null : asDate(value);
 
-List<T> asList<T>(Object? value, T Function(Map<String, dynamic> json) fromJson) =>
-    [for (final item in (value as List? ?? const [])) fromJson(item as Map<String, dynamic>)];
+List<T> asList<T>(Object? value, T Function(Map<String, dynamic> json) fromJson) => [
+  for (final item in (value as List? ?? const [])) fromJson(item as Map<String, dynamic>),
+];

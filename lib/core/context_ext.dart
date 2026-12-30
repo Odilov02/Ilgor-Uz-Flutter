@@ -13,9 +13,11 @@ extension AppContext on BuildContext {
 
   /// Yangi ekran ochadi; ekran `true` bilan yopilsa (ma'lumot o'zgargan), `true` qaytaradi.
   Future<bool> push(Widget screen) async =>
-      await Navigator.of(this).push<bool>(PageRouteBuilder(
-        pageBuilder: (_, _, _) => screen,
-        transitionsBuilder: (_, animation, _, child) => FadeTransition(opacity: animation, child: child),
-      )) ??
+      await Navigator.of(this).push<bool>(
+        PageRouteBuilder(
+          pageBuilder: (_, _, _) => screen,
+          transitionsBuilder: (_, animation, _, child) => FadeTransition(opacity: animation, child: child),
+        ),
+      ) ??
       false;
 }

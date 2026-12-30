@@ -28,47 +28,46 @@ class _PartnersScreenState extends State<PartnersScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Hamkorlar')),
-        floatingActionButton: context.user.isBoss
-            ? FloatingActionButton(
-                onPressed: () => _open(const PartnerFormScreen()),
-                child: const Icon(Icons.add),
-              )
-            : null,
-        body: AsyncView<List<Partner>>(
-          key: _view,
-          load: PartnersApi(context.api).list,
-          builder: (context, partners) {
-            if (partners.isEmpty) return const EmptyState(icon: Icons.store_outlined, text: "Hamkor yo'q");
-            final totalDebt = partners.fold<double>(0, (sum, p) => sum + (p.debt > 0 ? p.debt : 0));
-            return ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
+    appBar: AppBar(title: const Text('Hamkorlar')),
+    floatingActionButton: context.user.isBoss
+        ? FloatingActionButton(onPressed: () => _open(const PartnerFormScreen()), child: const Icon(Icons.add))
+        : null,
+    body: AsyncView<List<Partner>>(
+      key: _view,
+      load: PartnersApi(context.api).list,
+      builder: (context, partners) {
+        if (partners.isEmpty) return const EmptyState(icon: Icons.store_outlined, text: "Hamkor yo'q");
+        final totalDebt = partners.fold<double>(0, (sum, p) => sum + (p.debt > 0 ? p.debt : 0));
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
+          children: [
+            StatCard(label: 'Jami qarzdorlik', value: formatMoney(totalDebt), icon: Icons.store_outlined),
+            const SizedBox(height: 12),
+            ListCard(
               children: [
-                StatCard(label: 'Jami qarzdorlik', value: formatMoney(totalDebt), icon: Icons.store_outlined),
-                const SizedBox(height: 12),
-                ListCard(children: [
-                  for (final partner in partners)
-                    ListTile(
-                      title: Text(partner.name),
-                      subtitle: partner.phone.isEmpty ? null : Text(formatPhone(partner.phone)),
-                      trailing: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          MoneyText(partner.debt, positive: partner.debt > 0 ? false : null),
-                          if (partner.isOverLimit)
-                            Text(
-                              'limitdan oshgan',
-                              style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.error),
-                            ),
-                        ],
-                      ),
-                      onTap: () => _open(PartnerDetailScreen(partnerId: partner.id)),
+                for (final partner in partners)
+                  ListTile(
+                    title: Text(partner.name),
+                    subtitle: partner.phone.isEmpty ? null : Text(formatPhone(partner.phone)),
+                    trailing: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        MoneyText(partner.debt, positive: partner.debt > 0 ? false : null),
+                        if (partner.isOverLimit)
+                          Text(
+                            'limitdan oshgan',
+                            style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.error),
+                          ),
+                      ],
                     ),
-                ]),
+                    onTap: () => _open(PartnerDetailScreen(partnerId: partner.id)),
+                  ),
               ],
-            );
-          },
-        ),
-      );
+            ),
+          ],
+        );
+      },
+    ),
+  );
 }

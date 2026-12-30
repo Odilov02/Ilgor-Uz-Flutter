@@ -14,6 +14,9 @@ void main() {
     expect(parseNumber('1 250 000'), 1250000);
     expect(parseNumber('2,5'), 2.5);
     expect(parseNumber('abc'), isNull);
+    expect(parseNumber('1.500.000'), 1500000);
+    expect(parseNumber('1,500,000'), 1500000);
+    expect(parseNumber('1.500'), 1.5);
   });
 
   test('telefon va sana', () {

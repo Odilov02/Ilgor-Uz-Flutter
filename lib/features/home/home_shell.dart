@@ -23,8 +23,7 @@ class _HomeShellState extends State<HomeShell> {
     final user = context.user;
     final tabs = [
       (icon: Icons.home_outlined, label: 'Asosiy', screen: const DashboardScreen()),
-      if (user.can(Permission.pos))
-        (icon: Icons.point_of_sale_outlined, label: 'Savdo', screen: const PosScreen()),
+      if (user.can(Permission.pos)) (icon: Icons.point_of_sale_outlined, label: 'Savdo', screen: const PosScreen()),
       if (user.canAny([Permission.sales, Permission.pos, Permission.partners]))
         (icon: Icons.receipt_long_outlined, label: 'Savdolar', screen: const SalesScreen()),
       (icon: Icons.apps_outlined, label: 'Menyu', screen: const MenuScreen()),
@@ -36,9 +35,7 @@ class _HomeShellState extends State<HomeShell> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (index) => setState(() => _index = index),
-        destinations: [
-          for (final tab in tabs) NavigationDestination(icon: Icon(tab.icon), label: tab.label),
-        ],
+        destinations: [for (final tab in tabs) NavigationDestination(icon: Icon(tab.icon), label: tab.label)],
       ),
     );
   }

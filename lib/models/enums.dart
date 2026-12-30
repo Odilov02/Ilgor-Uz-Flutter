@@ -82,8 +82,8 @@ enum Permission {
   deleteRecords;
 
   static Set<Permission> parseAll(Object? value) => {
-        for (final name in (value as List? ?? const []))
-          for (final permission in values)
-            if (permission.name == name) permission,
-      };
+    for (final name in (value as List? ?? const []))
+      for (final permission in values)
+        if (permission.name == name) permission,
+  };
 }

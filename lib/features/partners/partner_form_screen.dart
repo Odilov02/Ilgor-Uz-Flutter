@@ -37,51 +37,58 @@ class _PartnerFormScreenState extends State<PartnerFormScreen> {
   }
 
   Future<bool> _save() => runAction(
-        context,
-        () => PartnersApi(context.api).save(
-          id: widget.partner?.id,
-          name: _name.text.trim(),
-          contactPerson: _contact.text.trim(),
-          phone: _phone.text,
-          address: _address.text.trim(),
-          note: _note.text.trim(),
-          debtLimit: parseNumber(_limit.text) ?? 0,
-        ),
-        success: 'Saqlandi',
-      );
+    context,
+    () => PartnersApi(context.api).save(
+      id: widget.partner?.id,
+      name: _name.text.trim(),
+      contactPerson: _contact.text.trim(),
+      phone: _phone.text,
+      address: _address.text.trim(),
+      note: _note.text.trim(),
+      debtLimit: parseNumber(_limit.text) ?? 0,
+    ),
+    success: 'Saqlandi',
+  );
 
   @override
   Widget build(BuildContext context) => FormScaffold(
-        title: widget.partner == null ? 'Yangi hamkor' : 'Hamkorni tahrirlash',
-        onSave: _save,
-        children: [
-          TextFormField(
-            controller: _name,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(labelText: 'Nomi'),
-            validator: (value) => (value ?? '').trim().isEmpty ? 'Nomini kiriting' : null,
-          ),
-          TextFormField(
-            controller: _contact,
-            textCapitalization: TextCapitalization.words,
-            decoration: const InputDecoration(labelText: "Mas'ul shaxs"),
-          ),
-          TextFormField(
-            controller: _phone,
-            keyboardType: TextInputType.phone,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(9)],
-            decoration: const InputDecoration(labelText: 'Telefon', prefixText: '+998 '),
-            validator: (value) => (value ?? '').isEmpty || value!.length == 9 ? null : '9 ta raqam kiriting',
-          ),
-          TextFormField(controller: _address, decoration: const InputDecoration(labelText: 'Manzil')),
-          NumberField(
-            controller: _limit,
-            label: "Qarz limiti (bo'sh — cheklanmagan)",
-            required: false,
-            allowZero: true,
-            suffix: "so'm",
-          ),
-          TextFormField(controller: _note, maxLines: 2, decoration: const InputDecoration(labelText: 'Izoh')),
-        ],
-      );
+    title: widget.partner == null ? 'Yangi hamkor' : 'Hamkorni tahrirlash',
+    onSave: _save,
+    children: [
+      TextFormField(
+        controller: _name,
+        textCapitalization: TextCapitalization.sentences,
+        decoration: const InputDecoration(labelText: 'Nomi'),
+        validator: (value) => (value ?? '').trim().isEmpty ? 'Nomini kiriting' : null,
+      ),
+      TextFormField(
+        controller: _contact,
+        textCapitalization: TextCapitalization.words,
+        decoration: const InputDecoration(labelText: "Mas'ul shaxs"),
+      ),
+      TextFormField(
+        controller: _phone,
+        keyboardType: TextInputType.phone,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(9)],
+        decoration: const InputDecoration(labelText: 'Telefon', prefixText: '+998 '),
+        validator: (value) => (value ?? '').isEmpty || value!.length == 9 ? null : '9 ta raqam kiriting',
+      ),
+      TextFormField(
+        controller: _address,
+        decoration: const InputDecoration(labelText: 'Manzil'),
+      ),
+      NumberField(
+        controller: _limit,
+        label: "Qarz limiti (bo'sh — cheklanmagan)",
+        required: false,
+        allowZero: true,
+        suffix: "so'm",
+      ),
+      TextFormField(
+        controller: _note,
+        maxLines: 2,
+        decoration: const InputDecoration(labelText: 'Izoh'),
+      ),
+    ],
+  );
 }

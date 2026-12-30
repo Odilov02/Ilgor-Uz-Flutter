@@ -30,36 +30,40 @@ class ProfileScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          ListCard(children: [
-            ListTile(
-              leading: const Icon(Icons.person_outline),
-              title: Text(user.name),
-              subtitle: Text('${user.roleLabel} · ${formatPhone(user.phone)}'),
-              trailing: const Icon(Icons.edit_outlined),
-              onTap: () => context.push(const _ProfileFormScreen()),
-            ),
-            ListTile(
-              leading: const Icon(Icons.lock_outline),
-              title: const Text("Parolni o'zgartirish"),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.push(const _PasswordFormScreen()),
-            ),
-          ]),
+          ListCard(
+            children: [
+              ListTile(
+                leading: const Icon(Icons.person_outline),
+                title: Text(user.name),
+                subtitle: Text('${user.roleLabel} · ${formatPhone(user.phone)}'),
+                trailing: const Icon(Icons.edit_outlined),
+                onTap: () => context.push(const _ProfileFormScreen()),
+              ),
+              ListTile(
+                leading: const Icon(Icons.lock_outline),
+                title: const Text("Parolni o'zgartirish"),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push(const _PasswordFormScreen()),
+              ),
+            ],
+          ),
           const SizedBox(height: 16),
-          ListCard(children: [
-            SwitchListTile(
-              secondary: const Icon(Icons.dark_mode_outlined),
-              title: const Text("Qorong'i mavzu"),
-              value: config.isDark,
-              onChanged: config.setDark,
-            ),
-            ListTile(
-              leading: const Icon(Icons.dns_outlined),
-              title: const Text('Server manzili'),
-              subtitle: Text(config.serverUrl),
-              onTap: () => showServerDialog(context),
-            ),
-          ]),
+          ListCard(
+            children: [
+              SwitchListTile(
+                secondary: const Icon(Icons.dark_mode_outlined),
+                title: const Text("Qorong'i mavzu"),
+                value: config.isDark,
+                onChanged: config.setDark,
+              ),
+              ListTile(
+                leading: const Icon(Icons.dns_outlined),
+                title: const Text('Server manzili'),
+                subtitle: Text(config.serverUrl),
+                onTap: () => showServerDialog(context),
+              ),
+            ],
+          ),
           const SizedBox(height: 16),
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
@@ -96,28 +100,28 @@ class _ProfileFormScreenState extends State<_ProfileFormScreen> {
 
   @override
   Widget build(BuildContext context) => FormScaffold(
-        title: 'Profil',
-        onSave: () => runAction(
-          context,
-          () => context.read<AuthController>().updateProfile(_name.text.trim(), _phone.text),
-          success: 'Profil saqlandi',
-        ),
-        children: [
-          TextFormField(
-            controller: _name,
-            textCapitalization: TextCapitalization.words,
-            decoration: const InputDecoration(labelText: 'Ism'),
-            validator: (value) => (value ?? '').trim().isEmpty ? 'Ismni kiriting' : null,
-          ),
-          TextFormField(
-            controller: _phone,
-            keyboardType: TextInputType.phone,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(9)],
-            decoration: const InputDecoration(labelText: 'Telefon', prefixText: '+998 '),
-            validator: (value) => (value ?? '').length == 9 ? null : '9 ta raqam kiriting',
-          ),
-        ],
-      );
+    title: 'Profil',
+    onSave: () => runAction(
+      context,
+      () => context.read<AuthController>().updateProfile(_name.text.trim(), _phone.text),
+      success: 'Profil saqlandi',
+    ),
+    children: [
+      TextFormField(
+        controller: _name,
+        textCapitalization: TextCapitalization.words,
+        decoration: const InputDecoration(labelText: 'Ism'),
+        validator: (value) => (value ?? '').trim().isEmpty ? 'Ismni kiriting' : null,
+      ),
+      TextFormField(
+        controller: _phone,
+        keyboardType: TextInputType.phone,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(9)],
+        decoration: const InputDecoration(labelText: 'Telefon', prefixText: '+998 '),
+        validator: (value) => (value ?? '').length == 9 ? null : '9 ta raqam kiriting',
+      ),
+    ],
+  );
 }
 
 class _PasswordFormScreen extends StatefulWidget {
@@ -142,31 +146,31 @@ class _PasswordFormScreenState extends State<_PasswordFormScreen> {
 
   @override
   Widget build(BuildContext context) => FormScaffold(
-        title: "Parolni o'zgartirish",
-        onSave: () => runAction(
-          context,
-          () => context.read<AuthController>().changePassword(_current.text, _next.text),
-          success: 'Parol yangilandi',
-        ),
-        children: [
-          TextFormField(
-            controller: _current,
-            obscureText: true,
-            decoration: const InputDecoration(labelText: 'Joriy parol'),
-            validator: (value) => (value ?? '').isEmpty ? 'Kiriting' : null,
-          ),
-          TextFormField(
-            controller: _next,
-            obscureText: true,
-            decoration: const InputDecoration(labelText: 'Yangi parol'),
-            validator: (value) => (value ?? '').length < 4 ? "Kamida 4 ta belgi bo'lsin" : null,
-          ),
-          TextFormField(
-            controller: _repeat,
-            obscureText: true,
-            decoration: const InputDecoration(labelText: 'Yangi parol (takror)'),
-            validator: (value) => value == _next.text ? null : 'Parollar bir xil emas',
-          ),
-        ],
-      );
+    title: "Parolni o'zgartirish",
+    onSave: () => runAction(
+      context,
+      () => context.read<AuthController>().changePassword(_current.text, _next.text),
+      success: 'Parol yangilandi',
+    ),
+    children: [
+      TextFormField(
+        controller: _current,
+        obscureText: true,
+        decoration: const InputDecoration(labelText: 'Joriy parol'),
+        validator: (value) => (value ?? '').isEmpty ? 'Kiriting' : null,
+      ),
+      TextFormField(
+        controller: _next,
+        obscureText: true,
+        decoration: const InputDecoration(labelText: 'Yangi parol'),
+        validator: (value) => (value ?? '').length < 4 ? "Kamida 4 ta belgi bo'lsin" : null,
+      ),
+      TextFormField(
+        controller: _repeat,
+        obscureText: true,
+        decoration: const InputDecoration(labelText: 'Yangi parol (takror)'),
+        validator: (value) => value == _next.text ? null : 'Parollar bir xil emas',
+      ),
+    ],
+  );
 }

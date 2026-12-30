@@ -34,27 +34,30 @@ class _PayoutFormScreenState extends State<PayoutFormScreen> {
   }
 
   Future<bool> _save() => runAction(
-        context,
-        () => StaffApi(context.api).addPayout(
-          date: _date,
-          employeeId: widget.employee.id,
-          amount: parseNumber(_amount.text)!,
-          account: _account,
-          note: _note.text.trim(),
-        ),
-        success: "To'lov saqlandi",
-      );
+    context,
+    () => StaffApi(context.api).addPayout(
+      date: _date,
+      employeeId: widget.employee.id,
+      amount: parseNumber(_amount.text)!,
+      account: _account,
+      note: _note.text.trim(),
+    ),
+    success: "To'lov saqlandi",
+  );
 
   @override
   Widget build(BuildContext context) => FormScaffold(
-        title: 'Pul berish: ${widget.employee.name}',
-        onSave: _save,
-        children: [
-          Text("To'lanishi kerak: ${formatMoney(widget.employee.balance)}"),
-          DateField(value: _date, onChanged: (date) => setState(() => _date = date)),
-          NumberField(controller: _amount, label: 'Summa', suffix: "so'm"),
-          AccountSelector(value: _account, onChanged: (account) => setState(() => _account = account)),
-          TextFormField(controller: _note, decoration: const InputDecoration(labelText: 'Izoh (masalan: avans)')),
-        ],
-      );
+    title: 'Pul berish: ${widget.employee.name}',
+    onSave: _save,
+    children: [
+      Text("To'lanishi kerak: ${formatMoney(widget.employee.balance)}"),
+      DateField(value: _date, onChanged: (date) => setState(() => _date = date)),
+      NumberField(controller: _amount, label: 'Summa', suffix: "so'm"),
+      AccountSelector(value: _account, onChanged: (account) => setState(() => _account = account)),
+      TextFormField(
+        controller: _note,
+        decoration: const InputDecoration(labelText: 'Izoh (masalan: avans)'),
+      ),
+    ],
+  );
 }

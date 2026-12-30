@@ -55,7 +55,10 @@ void main() {
 
       expect(auth.user!.can(Permission.pos), isFalse);
       await expectLater(
-        SalesApi(api).createRetail(account: AccountType.cash, lines: [SaleLine(productId: product.id, quantity: 1, price: 1)]),
+        SalesApi(api).createRetail(
+          account: AccountType.cash,
+          lines: [SaleLine(productId: product.id, quantity: 1, price: 1)],
+        ),
         throwsA(isA<ApiException>().having((e) => e.statusCode, 'kod', 403)),
       );
 
@@ -114,7 +117,13 @@ void main() {
       expect(statement.rows, hasLength(3));
 
       await partners.save(
-        id: partner.id, name: '$name 2', contactPerson: '', phone: '', address: 'Toshkent', note: '', debtLimit: 100000,
+        id: partner.id,
+        name: '$name 2',
+        contactPerson: '',
+        phone: '',
+        address: 'Toshkent',
+        note: '',
+        debtLimit: 100000,
       );
       partner = await partners.get(partner.id);
       expect(partner.address, 'Toshkent');
@@ -126,7 +135,13 @@ void main() {
       final before = await cash.balances();
       final categories = await CatalogApi(api).expenseCategories();
 
-      await cash.saveExpense(date: today, categoryId: categories.first.id, amount: 7000, account: AccountType.cash, note: 'mobil');
+      await cash.saveExpense(
+        date: today,
+        categoryId: categories.first.id,
+        amount: 7000,
+        account: AccountType.cash,
+        note: 'mobil',
+      );
       await cash.transfer(date: today, from: AccountType.cash, to: AccountType.bank, amount: 3000);
 
       final after = await cash.balances();
@@ -136,7 +151,13 @@ void main() {
       expect(of(AccountType.bank, after), of(AccountType.bank, before) + 3000);
 
       final expense = (await cash.expenses()).firstWhere((e) => e.note == 'mobil');
-      await cash.saveExpense(id: expense.id, date: today, categoryId: expense.categoryId, amount: 8000, account: AccountType.cash);
+      await cash.saveExpense(
+        id: expense.id,
+        date: today,
+        categoryId: expense.categoryId,
+        amount: 8000,
+        account: AccountType.cash,
+      );
       expect((await cash.expenses()).firstWhere((e) => e.id == expense.id).amount, 8000);
 
       final ledger = await cash.ledger();
@@ -159,7 +180,13 @@ void main() {
       expect((await staff.employee(employee.id)).balance, employee.balance + 30000);
       expect((await CatalogApi(api).products()).firstWhere((p) => p.id == product.id).stock, product.stock + 3);
 
-      await staff.addPayout(date: today, employeeId: employee.id, amount: 5000, account: AccountType.cash, note: 'avans');
+      await staff.addPayout(
+        date: today,
+        employeeId: employee.id,
+        amount: 5000,
+        account: AccountType.cash,
+        note: 'avans',
+      );
       final statement = await staff.statement(employee.id);
       expect(statement.closing, employee.balance + 25000);
       expect(statement.rows, isNotEmpty);

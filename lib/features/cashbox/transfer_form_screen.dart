@@ -36,29 +36,28 @@ class _TransferFormScreenState extends State<TransferFormScreen> {
     }
     return runAction(
       context,
-      () => CashApi(context.api).transfer(
-        date: _date,
-        from: _from,
-        to: _to,
-        amount: parseNumber(_amount.text)!,
-        note: _note.text.trim(),
-      ),
+      () =>
+          CashApi(context.api)
+              .transfer(date: _date, from: _from, to: _to, amount: parseNumber(_amount.text)!, note: _note.text.trim()),
       success: "O'tkazma saqlandi",
     );
   }
 
   @override
   Widget build(BuildContext context) => FormScaffold(
-        title: "O'tkazma",
-        onSave: _save,
-        children: [
-          DateField(value: _date, onChanged: (date) => setState(() => _date = date)),
-          const Text('Qayerdan'),
-          AccountSelector(value: _from, onChanged: (account) => setState(() => _from = account)),
-          const Text('Qayerga'),
-          AccountSelector(value: _to, onChanged: (account) => setState(() => _to = account)),
-          NumberField(controller: _amount, label: 'Summa', suffix: "so'm"),
-          TextFormField(controller: _note, decoration: const InputDecoration(labelText: 'Izoh')),
-        ],
-      );
+    title: "O'tkazma",
+    onSave: _save,
+    children: [
+      DateField(value: _date, onChanged: (date) => setState(() => _date = date)),
+      const Text('Qayerdan'),
+      AccountSelector(value: _from, onChanged: (account) => setState(() => _from = account)),
+      const Text('Qayerga'),
+      AccountSelector(value: _to, onChanged: (account) => setState(() => _to = account)),
+      NumberField(controller: _amount, label: 'Summa', suffix: "so'm"),
+      TextFormField(
+        controller: _note,
+        decoration: const InputDecoration(labelText: 'Izoh'),
+      ),
+    ],
+  );
 }

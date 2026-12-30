@@ -21,13 +21,13 @@ class RecentSale {
   });
 
   factory RecentSale.fromJson(Map<String, dynamic> json) => RecentSale(
-        id: json['id'] as String,
-        number: asInt(json['number']),
-        createdAt: asDate(json['createdAt']),
-        type: SaleType.parse(json['type']),
-        partnerName: asString(json['partnerName']),
-        total: asDouble(json['total']),
-      );
+    id: json['id'] as String,
+    number: asInt(json['number']),
+    createdAt: asDate(json['createdAt']),
+    type: SaleType.parse(json['type']),
+    partnerName: asString(json['partnerName']),
+    total: asDouble(json['total']),
+  );
 
   final String id;
   final int number;
@@ -73,7 +73,11 @@ class Dashboard {
       staffDebt: asDouble(json['staffDebt']),
       topProducts: [
         for (final row in rows('topProducts'))
-          NamedAmount(asString(row['name']), asDouble(row['amount']), detail: '${asDouble(row['quantity']).round()} ta'),
+          NamedAmount(
+            asString(row['name']),
+            asDouble(row['amount']),
+            detail: '${asDouble(row['quantity']).round()} ta',
+          ),
       ],
       topDebtors: [for (final row in rows('topDebtors')) NamedAmount(asString(row['name']), asDouble(row['debt']))],
       lowStock: [
@@ -115,13 +119,13 @@ class SellerDashboard {
   });
 
   factory SellerDashboard.fromJson(Map<String, dynamic> json) => SellerDashboard(
-        salesToday: asInt(json['salesToday']),
-        amountToday: asDouble(json['amountToday']),
-        salesThisMonth: asInt(json['salesThisMonth']),
-        amountThisMonth: asDouble(json['amountThisMonth']),
-        employeeBalance: (json['employeeBalance'] as num?)?.toDouble(),
-        recentSales: asList(json['recentSales'], RecentSale.fromJson),
-      );
+    salesToday: asInt(json['salesToday']),
+    amountToday: asDouble(json['amountToday']),
+    salesThisMonth: asInt(json['salesThisMonth']),
+    amountThisMonth: asDouble(json['amountThisMonth']),
+    employeeBalance: (json['employeeBalance'] as num?)?.toDouble(),
+    recentSales: asList(json['recentSales'], RecentSale.fromJson),
+  );
 
   final int salesToday;
   final double amountToday;

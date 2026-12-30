@@ -29,20 +29,20 @@ class Product {
   });
 
   factory Product.fromJson(Map<String, dynamic> json) => Product(
-        id: json['id'] as String,
-        name: asString(json['name']),
-        sku: asString(json['sku']),
-        categoryName: asString(json['categoryName']),
-        unitName: asString(json['unitName']),
-        price: asDouble(json['price']),
-        wholesalePrice: asDouble(json['wholesalePrice']),
-        workRate: asDouble(json['workRate']),
-        minStock: asDouble(json['minStock']),
-        imageUrl: asString(json['imageUrl']),
-        isActive: json['isActive'] as bool? ?? true,
-        stock: asDouble(json['stock']),
-        isLowStock: json['isLowStock'] as bool? ?? false,
-      );
+    id: json['id'] as String,
+    name: asString(json['name']),
+    sku: asString(json['sku']),
+    categoryName: asString(json['categoryName']),
+    unitName: asString(json['unitName']),
+    price: asDouble(json['price']),
+    wholesalePrice: asDouble(json['wholesalePrice']),
+    workRate: asDouble(json['workRate']),
+    minStock: asDouble(json['minStock']),
+    imageUrl: asString(json['imageUrl']),
+    isActive: json['isActive'] as bool? ?? true,
+    stock: asDouble(json['stock']),
+    isLowStock: json['isLowStock'] as bool? ?? false,
+  );
 
   final String id;
   final String name;
@@ -69,11 +69,11 @@ class Company {
   const Company({required this.name, required this.address, required this.phone, required this.allowNegativeStock});
 
   factory Company.fromJson(Map<String, dynamic> json) => Company(
-        name: asString(json['name']),
-        address: asString(json['address']),
-        phone: asString(json['phone']),
-        allowNegativeStock: json['allowNegativeStock'] as bool? ?? false,
-      );
+    name: asString(json['name']),
+    address: asString(json['address']),
+    phone: asString(json['phone']),
+    allowNegativeStock: json['allowNegativeStock'] as bool? ?? false,
+  );
 
   final String name;
   final String address;

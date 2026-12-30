@@ -31,7 +31,16 @@ String formatPhone(String phone) {
 String digitsOnly(String value) => value.replaceAll(RegExp(r'\D'), '');
 
 /// Foydalanuvchi kiritgan sonni o'qiydi: "1 250 000", "2,5" → son. Noto'g'ri bo'lsa `null`.
-double? parseNumber(String text) => double.tryParse(text.replaceAll(' ', '').replaceAll(',', '.'));
+///
+/// Bir nechta ajratgichli yozuv ("1.500.000", "1,500,000") minglik guruhlari deb olinadi. Bitta ajratgich
+/// ("1.500", "2,5") esa kasr belgisi bo'lib qoladi — miqdorlarda "1.500 kg" kabi yozuv uchraydi.
+double? parseNumber(String text) {
+  final value = text.replaceAll(RegExp(r'\s'), '');
+  if (_grouped.hasMatch(value)) return double.tryParse(value.replaceAll(RegExp('[.,]'), ''));
+  return double.tryParse(value.replaceAll(',', '.'));
+}
+
+final _grouped = RegExp(r'^\d{1,3}([.,]\d{3}){2,}$');
 
 DateTime get today {
   final now = DateTime.now();

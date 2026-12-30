@@ -10,18 +10,19 @@ import '../models/partner.dart';
 import '../models/sale.dart';
 import '../models/staff.dart';
 
-/// Ro'yxatlar uchun bitta so'rovda olinadigan yozuvlar soni (server chegarasi — 500).
-const _pageSize = 100;
+/// Ro'yxatlarda ko'rsatiladigan eng so'nggi yozuvlar soni (server chegarasi — 500).
+const listPageSize = 200;
+const _pageSize = listPageSize;
 
 List<T> _items<T>(dynamic page, T Function(Json) fromJson) => asList((page as Json)['items'], fromJson);
 
 List<T> _list<T>(dynamic response, T Function(Json) fromJson) => asList(response, fromJson);
 
 Map<String, Object?> _period(DateTime? from, DateTime? to) => {
-      'from': from == null ? null : toWireDate(from),
-      'to': to == null ? null : toWireDate(to),
-      'pageSize': _pageSize,
-    };
+  'from': from == null ? null : toWireDate(from),
+  'to': to == null ? null : toWireDate(to),
+  'pageSize': _pageSize,
+};
 
 /// Mahsulotlar, ma'lumotnomalar va kompaniya.
 class CatalogApi {
@@ -42,12 +43,10 @@ class SalesApi {
 
   Future<List<Sale>> list({DateTime? from, DateTime? to, SaleType? type, String? partnerId, String? search}) async =>
       _items(
-        await _api.get('sales', query: {
-          ..._period(from, to),
-          'type': type?.wire,
-          'partnerId': partnerId,
-          'search': search,
-        }),
+        await _api.get(
+          'sales',
+          query: {..._period(from, to), 'type': type?.wire, 'partnerId': partnerId, 'search': search},
+        ),
         Sale.fromJson,
       );
 
@@ -58,13 +57,14 @@ class SalesApi {
     required List<SaleLine> lines,
     double discount = 0,
     String note = '',
-  }) async =>
-      Sale.fromJson(await _api.post('sales/retail', {
-        'account': account.wire,
-        'items': [for (final line in lines) line.toJson()],
-        'discount': discount,
-        'note': note,
-      }) as Json);
+  }) async => Sale.fromJson(
+    await _api.post('sales/retail', {
+      'account': account.wire,
+      'items': [for (final line in lines) line.toJson()],
+      'discount': discount,
+      'note': note,
+    }) as Json,
+  );
 
   /// Hamkorga jo'natma. [paidAmount] berilsa, shu summa to'lov sifatida birga kiritiladi.
   Future<Sale> createShipment({
@@ -73,14 +73,15 @@ class SalesApi {
     double paidAmount = 0,
     AccountType paidAccount = AccountType.cash,
     String note = '',
-  }) async =>
-      Sale.fromJson(await _api.post('sales/shipments', {
-        'partnerId': partnerId,
-        'items': [for (final line in lines) line.toJson()],
-        'note': note,
-        'paidAmount': paidAmount > 0 ? paidAmount : null,
-        'paidAccount': paidAmount > 0 ? paidAccount.wire : null,
-      }) as Json);
+  }) async => Sale.fromJson(
+    await _api.post('sales/shipments', {
+      'partnerId': partnerId,
+      'items': [for (final line in lines) line.toJson()],
+      'note': note,
+      'paidAmount': paidAmount > 0 ? paidAmount : null,
+      'paidAccount': paidAmount > 0 ? paidAccount.wire : null,
+    }) as Json,
+  );
 
   Future<void> delete(String id) => _api.delete('sales/$id');
 }
@@ -93,8 +94,7 @@ class PartnersApi {
 
   Future<Partner> get(String id) async => Partner.fromJson(await _api.get('partners/$id') as Json);
 
-  Future<Statement> statement(String id) async =>
-      Statement.partner(await _api.get('partners/$id/statement') as Json);
+  Future<Statement> statement(String id) async => Statement.partner(await _api.get('partners/$id/statement') as Json);
 
   Future<void> save({
     String? id,
@@ -122,14 +122,13 @@ class PartnersApi {
     required double amount,
     required AccountType account,
     String note = '',
-  }) =>
-      _api.post('partner-payments', {
-        'date': toWireDate(date),
-        'partnerId': partnerId,
-        'amount': amount,
-        'account': account.wire,
-        'note': note,
-      });
+  }) => _api.post('partner-payments', {
+    'date': toWireDate(date),
+    'partnerId': partnerId,
+    'amount': amount,
+    'account': account.wire,
+    'note': note,
+  });
 }
 
 /// Kassa, o'tkazmalar va xarajatlar.
@@ -140,8 +139,8 @@ class CashApi {
   Future<CashBalances> balances() async => CashBalances.fromJson(await _api.get('cashbox/balances') as Json);
 
   Future<LedgerPage> ledger({DateTime? from, DateTime? to, AccountType? account}) async => LedgerPage.fromJson(
-        await _api.get('cashbox/ledger', query: {..._period(from, to), 'account': account?.wire}) as Json,
-      );
+    await _api.get('cashbox/ledger', query: {..._period(from, to), 'account': account?.wire}) as Json,
+  );
 
   Future<void> transfer({
     required DateTime date,
@@ -149,14 +148,13 @@ class CashApi {
     required AccountType to,
     required double amount,
     String note = '',
-  }) =>
-      _api.post('transfers', {
-        'date': toWireDate(date),
-        'fromAccount': from.wire,
-        'toAccount': to.wire,
-        'amount': amount,
-        'note': note,
-      });
+  }) => _api.post('transfers', {
+    'date': toWireDate(date),
+    'fromAccount': from.wire,
+    'toAccount': to.wire,
+    'amount': amount,
+    'note': note,
+  });
 
   Future<List<Expense>> expenses({DateTime? from, DateTime? to}) async =>
       _items(await _api.get('expenses', query: _period(from, to)), Expense.fromJson);
@@ -191,8 +189,7 @@ class StaffApi {
 
   Future<Employee> employee(String id) async => Employee.fromJson(await _api.get('employees/$id') as Json);
 
-  Future<Statement> statement(String id) async =>
-      Statement.employee(await _api.get('employees/$id/statement') as Json);
+  Future<Statement> statement(String id) async => Statement.employee(await _api.get('employees/$id/statement') as Json);
 
   /// Tizimga kirgan foydalanuvchiga bog'langan hodim kartochkasi.
   Future<Employee> me() async => Employee.fromJson(await _api.get('employees/me') as Json);
@@ -204,9 +201,9 @@ class StaffApi {
 
   /// Kunlik ish hujjati. Ish turini (ishbay / kunbay / oylik) server aniqlaydi.
   Future<void> createWork(DateTime date, List<WorkLine> lines) => _api.post('work', {
-        'date': toWireDate(date),
-        'lines': [for (final line in lines) line.toJson()],
-      });
+    'date': toWireDate(date),
+    'lines': [for (final line in lines) line.toJson()],
+  });
 
   Future<void> deleteWork(String id) => _api.delete('work/$id');
 
@@ -216,14 +213,13 @@ class StaffApi {
     required double amount,
     required AccountType account,
     String note = '',
-  }) =>
-      _api.post('payouts', {
-        'date': toWireDate(date),
-        'employeeId': employeeId,
-        'amount': amount,
-        'account': account.wire,
-        'note': note,
-      });
+  }) => _api.post('payouts', {
+    'date': toWireDate(date),
+    'employeeId': employeeId,
+    'amount': amount,
+    'account': account.wire,
+    'note': note,
+  });
 }
 
 class LeadsApi {
@@ -246,10 +242,10 @@ class DashboardApi {
   /// Joriy oy ko'rsatkichlari (boshliq yoki «boshqaruv paneli» ruxsati bor foydalanuvchi uchun).
   Future<Dashboard> overview() async {
     final now = today;
-    return Dashboard.fromJson(await _api.get('dashboard', query: {
-      'from': toWireDate(DateTime(now.year, now.month)),
-      'to': toWireDate(now),
-    }) as Json);
+    return Dashboard.fromJson(
+      await _api.get('dashboard', query: {'from': toWireDate(DateTime(now.year, now.month)), 'to': toWireDate(now)})
+          as Json,
+    );
   }
 
   Future<SellerDashboard> mine() async => SellerDashboard.fromJson(await _api.get('dashboard/my') as Json);

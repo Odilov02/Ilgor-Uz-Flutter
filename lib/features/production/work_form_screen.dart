@@ -53,68 +53,72 @@ class _WorkFormScreenState extends State<WorkFormScreen> {
   double get _amount => (parseNumber(_quantity.text) ?? 0) * (parseNumber(_rate.text) ?? 0);
 
   Future<bool> _save() => runAction(
-        context,
-        () => StaffApi(context.api).createWork(_date, [
-          WorkLine(
-            employeeId: _employee!.id,
-            productId: _product?.id,
-            title: _title.text.trim(),
-            quantity: parseNumber(_quantity.text)!,
-            rate: parseNumber(_rate.text) ?? 0,
-          ),
-        ]),
-        success: 'Ish saqlandi',
-      );
+    context,
+    () => StaffApi(context.api).createWork(_date, [
+      WorkLine(
+        employeeId: _employee!.id,
+        productId: _product?.id,
+        title: _product == null ? _title.text.trim() : '',
+        quantity: parseNumber(_quantity.text)!,
+        rate: parseNumber(_rate.text) ?? 0,
+      ),
+    ]),
+    success: 'Ish saqlandi',
+  );
 
   @override
   Widget build(BuildContext context) => AsyncView<_FormData>(
-        load: _load,
-        builder: (context, data) => FormScaffold(
-          title: 'Ish yozish',
-          onSave: _save,
-          children: [
-            DateField(value: _date, onChanged: (date) => setState(() => _date = date)),
-            PickerField<Employee>(
-              label: 'Hodim',
-              items: data.employees,
-              value: _employee,
-              labelOf: (employee) => '${employee.name} (${employee.payType.label})',
-              onChanged: (employee) => setState(() {
-                _employee = employee;
-                _suggestRate();
-              }),
-            ),
-            PickerField<Product?>(
-              label: 'Mahsulot',
-              items: [null, ...data.products],
-              value: _product,
-              required: false,
-              labelOf: (product) => product?.name ?? '— mahsulotsiz (kunbay / oylik ish) —',
-              onChanged: (product) => setState(() {
-                _product = product;
-                _suggestRate();
-              }),
-            ),
-            NumberField(
-              controller: _quantity,
-              label: _product == null ? 'Miqdor (kun)' : 'Miqdor (${_product!.unitName})',
-              onChanged: (_) => setState(() {}),
-            ),
-            NumberField(
-              controller: _rate,
-              label: 'Stavka',
-              suffix: "so'm",
-              allowZero: true,
-              onChanged: (_) => setState(() {}),
-            ),
-            if (_product == null)
-              TextFormField(controller: _title, decoration: const InputDecoration(labelText: 'Ish nomi (ixtiyoriy)')),
-            Text(
-              'Hisoblanadi: ${formatMoney(_amount)}',
-              textAlign: TextAlign.end,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-          ],
+    refreshable: false,
+    load: _load,
+    builder: (context, data) => FormScaffold(
+      title: 'Ish yozish',
+      onSave: _save,
+      children: [
+        DateField(value: _date, onChanged: (date) => setState(() => _date = date)),
+        PickerField<Employee>(
+          label: 'Hodim',
+          items: data.employees,
+          value: _employee,
+          labelOf: (employee) => '${employee.name} (${employee.payType.label})',
+          onChanged: (employee) => setState(() {
+            _employee = employee;
+            _suggestRate();
+          }),
         ),
-      );
+        PickerField<Product?>(
+          label: 'Mahsulot',
+          items: [null, ...data.products],
+          value: _product,
+          required: false,
+          labelOf: (product) => product?.name ?? '— mahsulotsiz (kunbay / oylik ish) —',
+          onChanged: (product) => setState(() {
+            _product = product;
+            _suggestRate();
+          }),
+        ),
+        NumberField(
+          controller: _quantity,
+          label: _product == null ? 'Miqdor (kun)' : 'Miqdor (${_product!.unitName})',
+          onChanged: (_) => setState(() {}),
+        ),
+        NumberField(
+          controller: _rate,
+          label: 'Stavka',
+          suffix: "so'm",
+          allowZero: true,
+          onChanged: (_) => setState(() {}),
+        ),
+        if (_product == null)
+          TextFormField(
+            controller: _title,
+            decoration: const InputDecoration(labelText: 'Ish nomi (ixtiyoriy)'),
+          ),
+        Text(
+          'Hisoblanadi: ${formatMoney(_amount)}',
+          textAlign: TextAlign.end,
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+      ],
+    ),
+  );
 }

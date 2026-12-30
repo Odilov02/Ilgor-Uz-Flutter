@@ -52,7 +52,11 @@ void main() {
   testWidgets('kirish: xato parol, so\'ng muvaffaqiyatli kirish va ruxsatga mos menyu', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final config = await AppConfig.load();
-    final api = ApiClient(baseUrl: () => 'http://server', tokens: MemoryTokenStore(), httpClient: MockClient(_fakeServer));
+    final api = ApiClient(
+      baseUrl: () => 'http://server',
+      tokens: MemoryTokenStore(),
+      httpClient: MockClient(_fakeServer),
+    );
     final auth = AuthController(api);
 
     await tester.pumpWidget(IlgorUzApp(config: config, api: api, auth: auth));

@@ -14,10 +14,8 @@ class AccountBalance {
 class CashBalances {
   const CashBalances({required this.accounts, required this.total});
 
-  factory CashBalances.fromJson(Map<String, dynamic> json) => CashBalances(
-        accounts: asList(json['accounts'], AccountBalance.fromJson),
-        total: asDouble(json['total']),
-      );
+  factory CashBalances.fromJson(Map<String, dynamic> json) =>
+      CashBalances(accounts: asList(json['accounts'], AccountBalance.fromJson), total: asDouble(json['total']));
 
   final List<AccountBalance> accounts;
   final double total;
@@ -37,15 +35,15 @@ class LedgerEntry {
   });
 
   factory LedgerEntry.fromJson(Map<String, dynamic> json) => LedgerEntry(
-        documentId: json['documentId'] as String,
-        date: asDate(json['date']),
-        type: asString(json['type']),
-        title: asString(json['title']),
-        account: AccountType.parse(json['account']),
-        moneyIn: asDouble(json['in']),
-        moneyOut: asDouble(json['out']),
-        note: asString(json['note']),
-      );
+    documentId: json['documentId'] as String,
+    date: asDate(json['date']),
+    type: asString(json['type']),
+    title: asString(json['title']),
+    account: AccountType.parse(json['account']),
+    moneyIn: asDouble(json['in']),
+    moneyOut: asDouble(json['out']),
+    note: asString(json['note']),
+  );
 
   final String documentId;
   final DateTime date;
@@ -65,11 +63,11 @@ class LedgerPage {
   const LedgerPage({required this.items, required this.total, required this.totalIn, required this.totalOut});
 
   factory LedgerPage.fromJson(Map<String, dynamic> json) => LedgerPage(
-        items: asList(json['items'], LedgerEntry.fromJson),
-        total: asInt(json['total']),
-        totalIn: asDouble(json['totalIn']),
-        totalOut: asDouble(json['totalOut']),
-      );
+    items: asList(json['items'], LedgerEntry.fromJson),
+    total: asInt(json['total']),
+    totalIn: asDouble(json['totalIn']),
+    totalOut: asDouble(json['totalOut']),
+  );
 
   final List<LedgerEntry> items;
   final int total;
@@ -86,19 +84,21 @@ class Expense {
     required this.amount,
     required this.account,
     required this.note,
+    required this.createdById,
     required this.createdByName,
   });
 
   factory Expense.fromJson(Map<String, dynamic> json) => Expense(
-        id: json['id'] as String,
-        date: asDate(json['date']),
-        categoryId: json['categoryId'] as String,
-        categoryName: asString(json['categoryName']),
-        amount: asDouble(json['amount']),
-        account: AccountType.parse(json['account']),
-        note: asString(json['note']),
-        createdByName: asString(json['createdByName']),
-      );
+    id: json['id'] as String,
+    date: asDate(json['date']),
+    categoryId: json['categoryId'] as String,
+    categoryName: asString(json['categoryName']),
+    amount: asDouble(json['amount']),
+    account: AccountType.parse(json['account']),
+    note: asString(json['note']),
+    createdById: json['createdById'] as String?,
+    createdByName: asString(json['createdByName']),
+  );
 
   final String id;
   final DateTime date;
@@ -107,5 +107,6 @@ class Expense {
   final double amount;
   final AccountType account;
   final String note;
+  final String? createdById;
   final String createdByName;
 }

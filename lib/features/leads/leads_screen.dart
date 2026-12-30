@@ -49,31 +49,32 @@ class _LeadsScreenState extends State<LeadsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Murojaatlar')),
-        body: AsyncView<List<Lead>>(
-          key: _view,
-          load: () => _api.list(),
-          builder: (context, leads) {
-            if (leads.isEmpty) return const EmptyState(icon: Icons.mail_outline, text: "Murojaat yo'q");
-            return ListView.separated(
-              padding: const EdgeInsets.all(16),
-              itemCount: leads.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 10),
-              itemBuilder: (context, index) {
-                final lead = leads[index];
-                return _LeadCard(
-                  lead: lead,
-                  onToggle: () => lead.isOpen
-                      ? _run(() => _api.setStatus(lead.id, LeadStatus.done), 'Bajarildi deb belgilandi')
-                      : _run(() => _api.setStatus(lead.id, LeadStatus.open), 'Yangi holatiga qaytarildi'),
-                  onNote: () => _editNote(lead),
-                  onDelete: context.user.canDelete ? () => _delete(lead) : null,
-                );
-              },
+    appBar: AppBar(title: const Text('Murojaatlar')),
+    body: AsyncView<List<Lead>>(
+      key: _view,
+      load: () => _api.list(),
+      builder: (context, leads) {
+        if (leads.isEmpty) return const EmptyState(icon: Icons.mail_outline, text: "Murojaat yo'q");
+        return ListView.separated(
+          padding: const EdgeInsets.all(16),
+          itemCount: leads.length + 1,
+          separatorBuilder: (_, _) => const SizedBox(height: 10),
+          itemBuilder: (context, index) {
+            if (index == leads.length) return PageLimitNote(shown: leads.length);
+            final lead = leads[index];
+            return _LeadCard(
+              lead: lead,
+              onToggle: () => lead.isOpen
+                  ? _run(() => _api.setStatus(lead.id, LeadStatus.done), 'Bajarildi deb belgilandi')
+                  : _run(() => _api.setStatus(lead.id, LeadStatus.open), 'Yangi holatiga qaytarildi'),
+              onNote: () => _editNote(lead),
+              onDelete: context.user.canDelete ? () => _delete(lead) : null,
             );
           },
-        ),
-      );
+        );
+      },
+    ),
+  );
 }
 
 class _LeadCard extends StatelessWidget {

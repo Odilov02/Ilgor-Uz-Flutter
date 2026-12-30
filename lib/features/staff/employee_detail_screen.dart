@@ -26,24 +26,24 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
 
   @override
   Widget build(BuildContext context) => AsyncView<EmployeeData>(
-        key: _view,
-        load: _load,
-        builder: (context, data) => Scaffold(
-          appBar: AppBar(title: Text(data.employee.name)),
-          body: EmployeeView(
-            data: data,
-            actions: [
-              FilledButton.icon(
-                onPressed: () async {
-                  if (await context.push(PayoutFormScreen(employee: data.employee))) {
-                    await _view.currentState?.reload();
-                  }
-                },
-                icon: const Icon(Icons.payments_outlined),
-                label: const Text('Pul berish'),
-              ),
-            ],
+    key: _view,
+    load: _load,
+    builder: (context, data) => Scaffold(
+      appBar: AppBar(title: Text(data.employee.name)),
+      body: EmployeeView(
+        data: data,
+        actions: [
+          FilledButton.icon(
+            onPressed: () async {
+              if (await context.push(PayoutFormScreen(employee: data.employee))) {
+                await _view.currentState?.reload();
+              }
+            },
+            icon: const Icon(Icons.payments_outlined),
+            label: const Text('Pul berish'),
           ),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 }

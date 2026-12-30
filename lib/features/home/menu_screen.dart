@@ -26,12 +26,12 @@ class MenuScreen extends StatelessWidget {
     if (user == null) return const SizedBox.shrink();
 
     Widget item(IconData icon, String title, String subtitle, Widget screen) => ListTile(
-          leading: Icon(icon),
-          title: Text(title),
-          subtitle: Text(subtitle),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () => context.push(screen),
-        );
+      leading: Icon(icon),
+      title: Text(title),
+      subtitle: Text(subtitle),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () => context.push(screen),
+    );
 
     return Scaffold(
       appBar: AppBar(title: const Text('Menyu')),
@@ -54,7 +54,12 @@ class MenuScreen extends StatelessWidget {
               if (user.can(Permission.partners))
                 item(Icons.store_outlined, 'Hamkorlar', "Qarzlar, to'lovlar, jo'natmalar", const PartnersScreen()),
               if (user.can(Permission.cashbox))
-                item(Icons.account_balance_wallet_outlined, 'Kassa', 'Qoldiqlar va pul harakati', const CashboxScreen()),
+                item(
+                  Icons.account_balance_wallet_outlined,
+                  'Kassa',
+                  'Qoldiqlar va pul harakati',
+                  const CashboxScreen(),
+                ),
               if (user.can(Permission.expenses))
                 item(Icons.payments_outlined, 'Xarajatlar', 'Korxona xarajatlari', const ExpensesScreen()),
               if (user.can(Permission.production))

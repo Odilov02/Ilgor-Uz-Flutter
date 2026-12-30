@@ -34,27 +34,30 @@ class _PaymentFormScreenState extends State<PaymentFormScreen> {
   }
 
   Future<bool> _save() => runAction(
-        context,
-        () => PartnersApi(context.api).addPayment(
-          partnerId: widget.partner.id,
-          date: _date,
-          amount: parseNumber(_amount.text)!,
-          account: _account,
-          note: _note.text.trim(),
-        ),
-        success: "To'lov saqlandi",
-      );
+    context,
+    () => PartnersApi(context.api).addPayment(
+      partnerId: widget.partner.id,
+      date: _date,
+      amount: parseNumber(_amount.text)!,
+      account: _account,
+      note: _note.text.trim(),
+    ),
+    success: "To'lov saqlandi",
+  );
 
   @override
   Widget build(BuildContext context) => FormScaffold(
-        title: "To'lov: ${widget.partner.name}",
-        onSave: _save,
-        children: [
-          Text('Hozirgi qarzi: ${formatMoney(widget.partner.debt)}'),
-          DateField(value: _date, onChanged: (date) => setState(() => _date = date)),
-          NumberField(controller: _amount, label: 'Summa', suffix: "so'm"),
-          AccountSelector(value: _account, onChanged: (account) => setState(() => _account = account)),
-          TextFormField(controller: _note, decoration: const InputDecoration(labelText: 'Izoh')),
-        ],
-      );
+    title: "To'lov: ${widget.partner.name}",
+    onSave: _save,
+    children: [
+      Text('Hozirgi qarzi: ${formatMoney(widget.partner.debt)}'),
+      DateField(value: _date, onChanged: (date) => setState(() => _date = date)),
+      NumberField(controller: _amount, label: 'Summa', suffix: "so'm"),
+      AccountSelector(value: _account, onChanged: (account) => setState(() => _account = account)),
+      TextFormField(
+        controller: _note,
+        decoration: const InputDecoration(labelText: 'Izoh'),
+      ),
+    ],
+  );
 }

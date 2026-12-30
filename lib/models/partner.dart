@@ -15,16 +15,16 @@ class Partner {
   });
 
   factory Partner.fromJson(Map<String, dynamic> json) => Partner(
-        id: json['id'] as String,
-        name: asString(json['name']),
-        contactPerson: asString(json['contactPerson']),
-        phone: asString(json['phone']),
-        address: asString(json['address']),
-        note: asString(json['note']),
-        debtLimit: asDouble(json['debtLimit']),
-        debt: asDouble(json['debt']),
-        isOverLimit: json['isOverLimit'] as bool? ?? false,
-      );
+    id: json['id'] as String,
+    name: asString(json['name']),
+    contactPerson: asString(json['contactPerson']),
+    phone: asString(json['phone']),
+    address: asString(json['address']),
+    note: asString(json['note']),
+    debtLimit: asDouble(json['debtLimit']),
+    debt: asDouble(json['debt']),
+    isOverLimit: json['isOverLimit'] as bool? ?? false,
+  );
 
   final String id;
   final String name;
@@ -52,15 +52,15 @@ class PartnerPayment {
   });
 
   factory PartnerPayment.fromJson(Map<String, dynamic> json) => PartnerPayment(
-        id: json['id'] as String,
-        date: asDate(json['date']),
-        partnerId: json['partnerId'] as String,
-        partnerName: asString(json['partnerName']),
-        amount: asDouble(json['amount']),
-        account: AccountType.parse(json['account']),
-        note: asString(json['note']),
-        saleId: json['saleId'] as String?,
-      );
+    id: json['id'] as String,
+    date: asDate(json['date']),
+    partnerId: json['partnerId'] as String,
+    partnerName: asString(json['partnerName']),
+    amount: asDouble(json['amount']),
+    account: AccountType.parse(json['account']),
+    note: asString(json['note']),
+    saleId: json['saleId'] as String?,
+  );
 
   final String id;
   final DateTime date;
@@ -106,39 +106,39 @@ class Statement {
 
   /// `GET partners/{id}/statement`
   factory Statement.partner(Map<String, dynamic> json) => Statement(
-        opening: asDouble(json['openingDebt']),
-        rows: [
-          for (final row in (json['rows'] as List).cast<Map<String, dynamic>>())
-            StatementRow(
-              date: asDate(row['date']),
-              title: asString(row['title']),
-              increase: asDouble(row['debit']),
-              decrease: asDouble(row['credit']),
-              balance: asDouble(row['balance']),
-            ),
-        ],
-        totalIncrease: asDouble(json['totalShipped']),
-        totalDecrease: asDouble(json['totalPaid']),
-        closing: asDouble(json['closingDebt']),
-      );
+    opening: asDouble(json['openingDebt']),
+    rows: [
+      for (final row in (json['rows'] as List).cast<Map<String, dynamic>>())
+        StatementRow(
+          date: asDate(row['date']),
+          title: asString(row['title']),
+          increase: asDouble(row['debit']),
+          decrease: asDouble(row['credit']),
+          balance: asDouble(row['balance']),
+        ),
+    ],
+    totalIncrease: asDouble(json['totalShipped']),
+    totalDecrease: asDouble(json['totalPaid']),
+    closing: asDouble(json['closingDebt']),
+  );
 
   /// `GET employees/{id}/statement` va `GET employees/me/statement`
   factory Statement.employee(Map<String, dynamic> json) => Statement(
-        opening: asDouble(json['openingBalance']),
-        rows: [
-          for (final row in (json['rows'] as List).cast<Map<String, dynamic>>())
-            StatementRow(
-              date: asDate(row['date']),
-              title: asString(row['title']),
-              increase: asDouble(row['accrued']),
-              decrease: asDouble(row['paid']),
-              balance: asDouble(row['balance']),
-            ),
-        ],
-        totalIncrease: asDouble(json['totalAccrued']),
-        totalDecrease: asDouble(json['totalPaid']),
-        closing: asDouble(json['closingBalance']),
-      );
+    opening: asDouble(json['openingBalance']),
+    rows: [
+      for (final row in (json['rows'] as List).cast<Map<String, dynamic>>())
+        StatementRow(
+          date: asDate(row['date']),
+          title: asString(row['title']),
+          increase: asDouble(row['accrued']),
+          decrease: asDouble(row['paid']),
+          balance: asDouble(row['balance']),
+        ),
+    ],
+    totalIncrease: asDouble(json['totalAccrued']),
+    totalDecrease: asDouble(json['totalPaid']),
+    closing: asDouble(json['closingBalance']),
+  );
 
   final double opening;
   final List<StatementRow> rows;

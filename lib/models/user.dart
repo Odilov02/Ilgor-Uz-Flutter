@@ -13,13 +13,13 @@ class CurrentUser {
   });
 
   factory CurrentUser.fromJson(Map<String, dynamic> json) => CurrentUser(
-        id: json['id'] as String,
-        name: asString(json['name']),
-        phone: asString(json['phone']),
-        isBoss: json['role'] == 'boss',
-        employeeId: json['employeeId'] as String?,
-        permissions: Permission.parseAll(json['permissions']),
-      );
+    id: json['id'] as String,
+    name: asString(json['name']),
+    phone: asString(json['phone']),
+    isBoss: json['role'] == 'boss',
+    employeeId: json['employeeId'] as String?,
+    permissions: Permission.parseAll(json['permissions']),
+  );
 
   final String id;
   final String name;
@@ -33,8 +33,7 @@ class CurrentUser {
   String get roleLabel => isBoss ? 'Boshliq' : 'Sotuvchi';
 
   /// Boshliqqa savdo kiritishdan boshqa hamma bo'lim ochiq: savdoni sotuvchi kiritadi, boshliq nazorat qiladi.
-  bool can(Permission permission) =>
-      isBoss ? permission != Permission.pos : permissions.contains(permission);
+  bool can(Permission permission) => isBoss ? permission != Permission.pos : permissions.contains(permission);
 
   bool canAny(Iterable<Permission> any) => any.any(can);
 

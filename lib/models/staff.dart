@@ -14,15 +14,15 @@ class Employee {
   });
 
   factory Employee.fromJson(Map<String, dynamic> json) => Employee(
-        id: json['id'] as String,
-        name: asString(json['name']),
-        phone: asString(json['phone']),
-        position: asString(json['position']),
-        payType: PayType.parse(json['payType']),
-        payRate: asDouble(json['payRate']),
-        isActive: json['isActive'] as bool? ?? true,
-        balance: asDouble(json['balance']),
-      );
+    id: json['id'] as String,
+    name: asString(json['name']),
+    phone: asString(json['phone']),
+    position: asString(json['position']),
+    payType: PayType.parse(json['payType']),
+    payRate: asDouble(json['payRate']),
+    isActive: json['isActive'] as bool? ?? true,
+    balance: asDouble(json['balance']),
+  );
 
   final String id;
   final String name;
@@ -54,17 +54,17 @@ class WorkRecord {
   });
 
   factory WorkRecord.fromJson(Map<String, dynamic> json) => WorkRecord(
-        id: json['id'] as String,
-        date: asDate(json['date']),
-        employeeId: json['employeeId'] as String,
-        employeeName: asString(json['employeeName']),
-        kind: WorkKind.parse(json['kind']),
-        productName: asString(json['productName']),
-        title: asString(json['title']),
-        quantity: asDouble(json['quantity']),
-        rate: asDouble(json['rate']),
-        amount: asDouble(json['amount']),
-      );
+    id: json['id'] as String,
+    date: asDate(json['date']),
+    employeeId: json['employeeId'] as String,
+    employeeName: asString(json['employeeName']),
+    kind: WorkKind.parse(json['kind']),
+    productName: asString(json['productName']),
+    title: asString(json['title']),
+    quantity: asDouble(json['quantity']),
+    rate: asDouble(json['rate']),
+    amount: asDouble(json['amount']),
+  );
 
   final String id;
   final DateTime date;
@@ -95,14 +95,14 @@ class Payout {
   });
 
   factory Payout.fromJson(Map<String, dynamic> json) => Payout(
-        id: json['id'] as String,
-        date: asDate(json['date']),
-        employeeId: json['employeeId'] as String,
-        employeeName: asString(json['employeeName']),
-        amount: asDouble(json['amount']),
-        account: AccountType.parse(json['account']),
-        note: asString(json['note']),
-      );
+    id: json['id'] as String,
+    date: asDate(json['date']),
+    employeeId: json['employeeId'] as String,
+    employeeName: asString(json['employeeName']),
+    amount: asDouble(json['amount']),
+    account: AccountType.parse(json['account']),
+    note: asString(json['note']),
+  );
 
   final String id;
   final DateTime date;
@@ -132,10 +132,10 @@ class WorkLine {
   final double rate;
 
   Map<String, dynamic> toJson() => {
-        'employeeId': employeeId,
-        'productId': productId,
-        'title': title,
-        'quantity': quantity,
-        'rate': rate,
-      };
+    'employeeId': employeeId,
+    'productId': productId,
+    'title': title,
+    'quantity': quantity,
+    'rate': rate,
+  };
 }
