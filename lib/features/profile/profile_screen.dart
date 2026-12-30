@@ -9,6 +9,7 @@ import '../../core/format.dart';
 import '../../widgets/common.dart';
 import '../../widgets/form_fields.dart';
 import '../auth/server_dialog.dart';
+import '../bot/bot_screen.dart';
 
 /// Profil va ilova sozlamalari.
 class ProfileScreen extends StatelessWidget {
@@ -44,6 +45,18 @@ class ProfileScreen extends StatelessWidget {
                 title: const Text("Parolni o'zgartirish"),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.push(const _PasswordFormScreen()),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          ListCard(
+            children: [
+              ListTile(
+                leading: const Icon(Icons.send_outlined),
+                title: const Text('Telegram bot'),
+                subtitle: const Text('Xabarlar va hisobotlar telefoningizga kelib turadi'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push(const BotScreen()),
               ),
             ],
           ),

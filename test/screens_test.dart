@@ -22,6 +22,10 @@ final _writes = <String>[];
 /// Savdolar ro'yxati so'ralgan filtrlar (`type` parametri; filtrsiz — null).
 final _salesFilters = <String?>[];
 
+/// Soxta serverdagi bot holati.
+var _botLinked = true;
+var _botOptions = <Object?>['sales', 'dailyReport'];
+
 /// true bo'lsa, savdo yaratish so'rovi rad etiladi.
 var _rejectSales = false;
 
@@ -49,6 +53,22 @@ Future<http.Response> _server(http.Request request, {required bool boss}) async 
   }
   if (request.method == 'POST' && path.startsWith('sales/') && _rejectSales) {
     return json('{"title":"Mangal: omborda 1 ta bor, 2 ta sotib bo\'lmaydi"}', 409);
+  }
+  if (path.startsWith('bot')) {
+    if (request.method != 'GET') _writes.add('${request.method} /api/$path');
+    if (request.method == 'PUT') _botOptions = [...(jsonDecode(request.body) as Map)['options'] as List];
+    if (request.method == 'DELETE') _botLinked = false;
+    return json(
+      jsonEncode({
+        'enabled': true,
+        'botUsername': 'test_bot',
+        'linked': _botLinked,
+        'options': _botOptions,
+        'available': boss
+            ? ['sales', 'money', 'changes', 'leads', 'dailyReport']
+            : ['sales', 'money', 'changes', 'dailyReport'],
+      }),
+    );
   }
   if (path == 'sales') _salesFilters.add(request.url.queryParameters['type']);
   if (request.method != 'GET') {
@@ -93,6 +113,8 @@ Future<void> _signIn(WidgetTester tester, {required bool boss}) async {
   _writes.clear();
   _salesFilters.clear();
   _rejectSales = false;
+  _botLinked = true;
+  _botOptions = ['sales', 'dailyReport'];
 
   SharedPreferences.setMockInitialValues({});
   final config = await AppConfig.load();
@@ -218,6 +240,26 @@ void main() {
     await _tap(tester, find.widgetWithText(ListTile, 'Rahbar'));
     await _tap(tester, find.text("Parolni o'zgartirish"));
     expect(find.text('Joriy parol'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    // Telegram bot: holat, bandlarni yoqish-o'chirish, uzish
+    _writes.clear();
+    await _tap(tester, find.text('Telegram bot'));
+    expect(find.text('Ulangan'), findsOneWidget);
+    expect(find.text('@test_bot'), findsOneWidget);
+    expect(find.text("O'z hisobim"), findsNothing); // boshliqqa tegishli emas
+    expect(tester.widget<SwitchListTile>(find.widgetWithText(SwitchListTile, 'Pul harakati')).value, isFalse);
+    await _tap(tester, find.widgetWithText(SwitchListTile, 'Pul harakati'));
+    expect(_writes, ['PUT /api/bot/options']);
+    expect(_botOptions, containsAll(['sales', 'dailyReport', 'money']));
+    expect(tester.widget<SwitchListTile>(find.widgetWithText(SwitchListTile, 'Pul harakati')).value, isTrue);
+    await tester.drag(find.byType(ListView), const Offset(0, 800)); // ro'yxat boshiga qaytish
+    await tester.pumpAndSettle();
+    await _tap(tester, find.text('Uzish'));
+    await _tap(tester, find.widgetWithText(FilledButton, 'Uzish'));
+    expect(find.text('Ulanmagan'), findsOneWidget);
+    expect(find.textContaining('/start yuboring'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
     await _tap(tester, find.text('Chiqish'));
