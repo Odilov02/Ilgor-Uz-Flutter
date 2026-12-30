@@ -85,3 +85,10 @@ ILGORUZ_API=http://localhost:5080 flutter test test/live_api_test.dart   # ishla
 ```
 
 Oxirgi buyruq haqiqiy serverga yozadi (savdo, to'lov, xarajat yaratadi) — faqat namuna ma'lumotli bazada ishlating.
+
+## Chiqarishdan oldin (release)
+
+- `android/app/build.gradle.kts` da release yig'masi hozircha **debug kaliti** bilan imzolanadi. Do'konga
+  yoki mijozlarga tarqatishdan oldin o'z kalitingizni yarating va `signingConfig` ni almashtiring.
+- `usesCleartextTraffic` (Android) va `NSAllowsLocalNetworking` (iOS) faqat lokal tarmoqdagi `http://`
+  serverga ulanish uchun yoqilgan. Server `https` da ishlasa, ularni o'chirib qo'ying.
