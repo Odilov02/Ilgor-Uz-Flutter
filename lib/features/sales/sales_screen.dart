@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:provider/provider.dart';
+
 import '../../core/context_ext.dart';
+import '../../core/data_version.dart';
 import '../../core/format.dart';
 import '../../data/api.dart';
 import '../../models/enums.dart';
@@ -23,45 +26,46 @@ class _SalesScreenState extends State<SalesScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(
-          title: const Text('Savdolar'),
-          bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(52),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-              child: SizedBox(
-                width: double.infinity,
-                child: SegmentedButton<SaleType?>(
-                  showSelectedIcon: false,
-                  segments: [
-                    const ButtonSegment(value: null, label: Text('Hammasi')),
-                    for (final type in SaleType.values) ButtonSegment(value: type, label: Text(type.label)),
-                  ],
-                  selected: {_type},
-                  onSelectionChanged: (selection) => setState(() => _type = selection.first),
-                ),
-              ),
+    appBar: AppBar(
+      title: const Text('Savdolar'),
+      bottom: PreferredSize(
+        preferredSize: const Size.fromHeight(52),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+          child: SizedBox(
+            width: double.infinity,
+            child: SegmentedButton<SaleType?>(
+              showSelectedIcon: false,
+              segments: [
+                const ButtonSegment(value: null, label: Text('Hammasi')),
+                for (final type in SaleType.values) ButtonSegment(value: type, label: Text(type.label)),
+              ],
+              selected: {_type},
+              onSelectionChanged: (selection) {
+                setState(() => _type = selection.first);
+                _view.currentState?.reload(reset: true);
+              },
             ),
           ),
         ),
-        // filtr o'zgarsa, ro'yxat yangidan yuklanadi
-        body: KeyedSubtree(
-          key: ValueKey(_type),
-          child: AsyncView<List<Sale>>(
-            key: _view,
-            load: () => SalesApi(context.api).list(type: _type),
-            builder: (context, sales) {
-              if (sales.isEmpty) return const EmptyState(icon: Icons.receipt_long_outlined, text: "Savdo yo'q");
-              return ListView.separated(
-                itemCount: sales.length,
-                separatorBuilder: (_, _) => const Divider(height: 1),
-                itemBuilder: (context, index) =>
-                    SaleTile(sales[index], onChanged: () => _view.currentState?.reload()),
-              );
-            },
-          ),
-        ),
-      );
+      ),
+    ),
+    body: AsyncView<List<Sale>>(
+      key: _view,
+      refreshOn: context.read<DataVersion>(),
+      load: () => SalesApi(context.api).list(type: _type),
+      builder: (context, sales) {
+        if (sales.isEmpty) return const EmptyState(icon: Icons.receipt_long_outlined, text: "Savdo yo'q");
+        return ListView.separated(
+          itemCount: sales.length + 1,
+          separatorBuilder: (_, _) => const Divider(height: 1),
+          itemBuilder: (context, index) => index == sales.length
+              ? PageLimitNote(shown: sales.length)
+              : SaleTile(sales[index], onChanged: () => _view.currentState?.reload()),
+        );
+      },
+    ),
+  );
 }
 
 class SaleTile extends StatelessWidget {
@@ -74,15 +78,15 @@ class SaleTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListTile(
-        leading: CircleAvatar(
-          child: Icon(sale.isShipment ? Icons.local_shipping_outlined : Icons.shopping_bag_outlined, size: 20),
-        ),
-        title: Text(sale.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: Text('№${sale.number} · ${formatDate(sale.date)}'),
-        trailing: MoneyText(sale.total),
-        onTap: () async {
-          final changed = await context.push(SaleDetailScreen(saleId: sale.id));
-          if (changed) onChanged();
-        },
-      );
+    leading: CircleAvatar(
+      child: Icon(sale.isShipment ? Icons.local_shipping_outlined : Icons.shopping_bag_outlined, size: 20),
+    ),
+    title: Text(sale.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+    subtitle: Text('№${sale.number} · ${formatDate(sale.date)}'),
+    trailing: MoneyText(sale.total),
+    onTap: () async {
+      final changed = await context.push(SaleDetailScreen(saleId: sale.id));
+      if (changed) onChanged();
+    },
+  );
 }

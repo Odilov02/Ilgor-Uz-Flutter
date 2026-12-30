@@ -19,6 +19,12 @@ final _id = RegExp(r'[0-9a-f-]{36}');
 /// Yuborilgan o'zgartirish so'rovlari: "POST /api/sales/retail".
 final _writes = <String>[];
 
+/// Savdolar ro'yxati so'ralgan filtrlar (`type` parametri; filtrsiz — null).
+final _salesFilters = <String?>[];
+
+/// true bo'lsa, savdo yaratish so'rovi rad etiladi.
+var _rejectSales = false;
+
 Future<http.Response> _server(http.Request request, {required bool boss}) async {
   http.Response json(String body, [int status = 200]) =>
       http.Response.bytes(utf8.encode(body), status, headers: {'content-type': 'application/json; charset=utf-8'});
@@ -26,19 +32,25 @@ Future<http.Response> _server(http.Request request, {required bool boss}) async 
 
   final path = request.url.path.replaceFirst('/api/', '');
   if (path == 'auth/login') {
-    return json(jsonEncode({
-      'accessToken': 'a',
-      'refreshToken': 'r',
-      'user': {
-        'id': 'u1',
-        'name': boss ? 'Rahbar' : 'Sardor Aliyev',
-        'phone': boss ? '900000001' : '900000002',
-        'role': boss ? 'boss' : 'seller',
-        'employeeId': boss ? null : 'e1',
-        'permissions': boss ? [] : ['pos', 'sales', 'partners'],
-      },
-    }));
+    return json(
+      jsonEncode({
+        'accessToken': 'a',
+        'refreshToken': 'r',
+        'user': {
+          'id': 'u1',
+          'name': boss ? 'Rahbar' : 'Sardor Aliyev',
+          'phone': boss ? '900000001' : '900000002',
+          'role': boss ? 'boss' : 'seller',
+          'employeeId': boss ? null : 'e1',
+          'permissions': boss ? [] : ['pos', 'sales', 'partners'],
+        },
+      }),
+    );
   }
+  if (request.method == 'POST' && path.startsWith('sales/') && _rejectSales) {
+    return json('{"title":"Mangal: omborda 1 ta bor, 2 ta sotib bo\'lmaydi"}', 409);
+  }
+  if (path == 'sales') _salesFilters.add(request.url.queryParameters['type']);
   if (request.method != 'GET') {
     _writes.add('${request.method} /api/$path');
     return path.startsWith('sales/') ? json(fixture('sale')) : json('{}');
@@ -65,8 +77,10 @@ Future<http.Response> _server(http.Request request, {required bool boss}) async 
   };
   if (name != null) return json(fixture(name));
   if (path == 'dashboard/my') {
-    return json('{"salesToday":1,"amountToday":120000,"salesThisMonth":5,"amountThisMonth":900000,'
-        '"employeeBalance":-50000,"recentSales":[]}');
+    return json(
+      '{"salesToday":1,"amountToday":120000,"salesThisMonth":5,"amountThisMonth":900000,'
+      '"employeeBalance":-50000,"recentSales":[]}',
+    );
   }
   return json('{"title":"Topilmadi: $path"}', 404);
 }
@@ -77,6 +91,8 @@ Future<void> _signIn(WidgetTester tester, {required bool boss}) async {
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
   _writes.clear();
+  _salesFilters.clear();
+  _rejectSales = false;
 
   SharedPreferences.setMockInitialValues({});
   final config = await AppConfig.load();
@@ -110,9 +126,13 @@ void main() {
     expect(find.text('Kassada jami'), findsOneWidget);
     expect(find.widgetWithText(NavigationDestination, 'Savdo'), findsNothing); // savdoni sotuvchi kiritadi
 
-    // savdolar va bitta savdo
+    // savdolar: filtr almashsa, ro'yxat serverdan qayta so'raladi
     await _tap(tester, find.widgetWithText(NavigationDestination, 'Savdolar'));
     expect(find.textContaining('№'), findsWidgets);
+    await _tap(tester, find.text("Jo'natma"));
+    expect(_salesFilters, [null, 'partner']);
+    await _tap(tester, find.text('Hammasi'));
+    expect(_salesFilters, [null, 'partner', null]);
     await _tap(tester, find.textContaining('№'));
     expect(find.text('Mahsulotlar'), findsOneWidget);
     expect(find.byTooltip("O'chirish"), findsOneWidget);
@@ -218,8 +238,16 @@ void main() {
     expect(find.text('Savatcha'), findsOneWidget);
     expect(find.textContaining('× 2 ='), findsOneWidget);
     await tester.enterText(find.widgetWithText(TextFormField, 'Chegirma (ixtiyoriy)'), '1000');
-    await _tap(tester, find.text('Sotish'));
 
+    // server rad etsa, xabar oynaning o'zida ko'rinadi va savatcha saqlanib qoladi
+    _rejectSales = true;
+    await _tap(tester, find.text('Sotish'));
+    expect(find.textContaining("sotib bo'lmaydi"), findsOneWidget);
+    expect(find.text('Savatcha'), findsOneWidget);
+    expect(find.textContaining('× 2 ='), findsOneWidget);
+
+    _rejectSales = false;
+    await _tap(tester, find.text('Sotish'));
     expect(_writes, ['POST /api/sales/retail']);
     expect(find.text('Savdo saqlandi'), findsOneWidget);
     await _tap(tester, find.text('Yopish'));

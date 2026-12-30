@@ -56,6 +56,6 @@ class Cart extends ChangeNotifier {
   }
 
   List<SaleLine> toSaleLines() => [
-        for (final line in lines) SaleLine(productId: line.product.id, quantity: line.quantity, price: line.price),
-      ];
+    for (final line in lines) SaleLine(productId: line.product.id, quantity: line.quantity, price: line.price),
+  ];
 }

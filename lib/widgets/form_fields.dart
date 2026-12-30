@@ -25,20 +25,20 @@ class NumberField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TextFormField(
-        controller: controller,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9., ]'))],
-        decoration: InputDecoration(labelText: label, suffixText: suffix),
-        onChanged: onChanged,
-        validator: (text) {
-          final value = text?.trim() ?? '';
-          if (value.isEmpty) return required ? 'Kiriting' : null;
-          final number = parseNumber(value);
-          if (number == null) return "Son noto'g'ri";
-          if (number < 0 || (number == 0 && !allowZero)) return "Noldan katta bo'lsin";
-          return null;
-        },
-      );
+    controller: controller,
+    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9., ]'))],
+    decoration: InputDecoration(labelText: label, suffixText: suffix),
+    onChanged: onChanged,
+    validator: (text) {
+      final value = text?.trim() ?? '';
+      if (value.isEmpty) return required ? 'Kiriting' : null;
+      final number = parseNumber(value);
+      if (number == null) return "Son noto'g'ri";
+      if (number < 0 || (number == 0 && !allowZero)) return "Noldan katta bo'lsin";
+      return null;
+    },
+  );
 }
 
 /// Sana tanlash maydoni (kelajak sanani tanlab bo'lmaydi).
@@ -51,21 +51,21 @@ class DateField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: () async {
-          final picked = await showDatePicker(
-            context: context,
-            initialDate: value,
-            firstDate: DateTime(2020),
-            lastDate: today,
-          );
-          if (picked != null) onChanged(picked);
-        },
-        child: InputDecorator(
-          decoration: InputDecoration(labelText: label, suffixIcon: const Icon(Icons.calendar_today_outlined)),
-          child: Text(formatDate(value)),
-        ),
+    borderRadius: BorderRadius.circular(12),
+    onTap: () async {
+      final picked = await showDatePicker(
+        context: context,
+        initialDate: value,
+        firstDate: DateTime(2020),
+        lastDate: today,
       );
+      if (picked != null) onChanged(picked);
+    },
+    child: InputDecorator(
+      decoration: InputDecoration(labelText: label, suffixIcon: const Icon(Icons.calendar_today_outlined)),
+      child: Text(formatDate(value)),
+    ),
+  );
 }
 
 /// Hisob tanlash: naqd, karta yoki hisob raqam.
@@ -77,16 +77,14 @@ class AccountSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        width: double.infinity,
-        child: SegmentedButton<AccountType>(
-          showSelectedIcon: false,
-          segments: [
-            for (final account in AccountType.values) ButtonSegment(value: account, label: Text(account.label)),
-          ],
-          selected: {value},
-          onSelectionChanged: (selection) => onChanged(selection.first),
-        ),
-      );
+    width: double.infinity,
+    child: SegmentedButton<AccountType>(
+      showSelectedIcon: false,
+      segments: [for (final account in AccountType.values) ButtonSegment(value: account, label: Text(account.label))],
+      selected: {value},
+      onSelectionChanged: (selection) => onChanged(selection.first),
+    ),
+  );
 }
 
 /// Ro'yxatdan bitta yozuv tanlash.
@@ -110,16 +108,19 @@ class PickerField<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DropdownButtonFormField<T>(
-        initialValue: value,
-        isExpanded: true,
-        decoration: InputDecoration(labelText: label),
-        items: [
-          for (final item in items)
-            DropdownMenuItem(value: item, child: Text(labelOf(item), overflow: TextOverflow.ellipsis)),
-        ],
-        onChanged: onChanged,
-        validator: (selected) => required && selected == null ? 'Tanlang' : null,
-      );
+    initialValue: value,
+    isExpanded: true,
+    decoration: InputDecoration(labelText: label),
+    items: [
+      for (final item in items)
+        DropdownMenuItem(
+          value: item,
+          child: Text(labelOf(item), overflow: TextOverflow.ellipsis),
+        ),
+    ],
+    onChanged: onChanged,
+    validator: (selected) => required && selected == null ? 'Tanlang' : null,
+  );
 }
 
 /// Kiritish oynasining umumiy qolipi: maydonlar va pastda «Saqlash» tugmasi.
@@ -158,24 +159,24 @@ class _FormScaffoldState extends State<FormScaffold> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(widget.title)),
-        body: Form(
-          key: _formKey,
-          child: ListView.separated(
-            padding: const EdgeInsets.all(16),
-            itemCount: widget.children.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 14),
-            itemBuilder: (_, index) => widget.children[index],
-          ),
+    appBar: AppBar(title: Text(widget.title)),
+    body: Form(
+      key: _formKey,
+      child: ListView.separated(
+        padding: const EdgeInsets.all(16),
+        itemCount: widget.children.length,
+        separatorBuilder: (_, _) => const SizedBox(height: 14),
+        itemBuilder: (_, index) => widget.children[index],
+      ),
+    ),
+    bottomNavigationBar: SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+        child: FilledButton(
+          onPressed: _saving ? null : _submit,
+          child: Text(_saving ? 'Saqlanmoqda…' : widget.saveLabel),
         ),
-        bottomNavigationBar: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-            child: FilledButton(
-              onPressed: _saving ? null : _submit,
-              child: Text(_saving ? 'Saqlanmoqda…' : widget.saveLabel),
-            ),
-          ),
-        ),
-      );
+      ),
+    ),
+  );
 }

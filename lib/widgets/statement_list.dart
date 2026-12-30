@@ -27,25 +27,33 @@ class StatementList extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        StatGrid(children: [
-          StatCard(label: increaseLabel, value: formatMoney(statement.totalIncrease)),
-          StatCard(label: decreaseLabel, value: formatMoney(statement.totalDecrease)),
-        ]),
+        StatGrid(
+          children: [
+            StatCard(label: increaseLabel, value: formatMoney(statement.totalIncrease)),
+            StatCard(label: decreaseLabel, value: formatMoney(statement.totalDecrease)),
+          ],
+        ),
         const SizedBox(height: 12),
         if (rows.isEmpty)
-          const Padding(padding: EdgeInsets.all(24), child: Center(child: Text("Harakat yo'q")))
+          const Padding(
+            padding: EdgeInsets.all(24),
+            child: Center(child: Text("Harakat yo'q")),
+          )
         else
-          ListCard(children: [
-            for (final row in rows)
-              ListTile(
-                dense: true,
-                title: Text(row.title),
-                subtitle: Text('${formatDate(row.date)} · $balanceLabel: ${formatMoney(row.balance)}'),
-                trailing: row.increase > 0
-                    ? Text(formatMoney(row.increase), style: theme.textTheme.bodyMedium)
-                    : MoneyText(row.decrease, positive: true, signed: true),
-              ),
-          ]),
+          ListCard(
+            children: [
+              for (final row in rows)
+                ListTile(
+                  dense: true,
+                  title: Text(row.title),
+                  subtitle: Text('${formatDate(row.date)} · $balanceLabel: ${formatMoney(row.balance)}'),
+                  // to'lov — minus bilan; hisoblangan summa manfiy bo'lishi mumkin (jarima) — qizil
+                  trailing: row.decrease > 0
+                      ? Text('−${formatMoney(row.decrease)}', style: theme.textTheme.bodyMedium)
+                      : MoneyText(row.increase, positive: row.increase >= 0, signed: true),
+                ),
+            ],
+          ),
       ],
     );
   }
