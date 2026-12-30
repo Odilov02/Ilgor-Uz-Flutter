@@ -1,6 +1,7 @@
 import '../core/api_client.dart';
 import '../core/format.dart';
 import '../core/json.dart';
+import '../models/bot.dart';
 import '../models/cash.dart';
 import '../models/catalog.dart';
 import '../models/dashboard.dart';
@@ -249,4 +250,17 @@ class DashboardApi {
   }
 
   Future<SellerDashboard> mine() async => SellerDashboard.fromJson(await _api.get('dashboard/my') as Json);
+}
+
+/// Telegram boti sozlamalari: har kim o'zinikini boshqaradi.
+class BotApi {
+  BotApi(this._api);
+  final ApiClient _api;
+
+  Future<BotSettings> settings() async => BotSettings.fromJson(await _api.get('bot') as Json);
+
+  Future<BotSettings> saveOptions(Set<BotOption> options) async =>
+      BotSettings.fromJson(await _api.put('bot/options', {'options': options.map((o) => o.wire).toList()}) as Json);
+
+  Future<BotSettings> unlink() async => BotSettings.fromJson(await _api.delete('bot/link') as Json);
 }
