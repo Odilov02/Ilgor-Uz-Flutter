@@ -17,7 +17,9 @@ class ApiClient {
   ApiClient({required this._baseUrl, required this._tokens, http.Client? httpClient})
     : _http = httpClient ?? http.Client();
 
-  static const _timeout = Duration(seconds: 20);
+  // Tekin hostingdagi server bir muddat so'rov kelmasa «uxlaydi» va birinchi so'rovga bir daqiqagacha
+  // javob bermaydi — shuning uchun kutish vaqti uzun.
+  static const _timeout = Duration(seconds: 90);
   static const _noRefresh = ['auth/login', 'auth/refresh', 'auth/logout'];
 
   final String Function() _baseUrl;

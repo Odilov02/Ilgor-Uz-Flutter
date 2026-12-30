@@ -9,8 +9,13 @@ class AppConfig extends ChangeNotifier {
   static const _darkKey = 'dark_theme';
   static const _phoneKey = 'remembered_phone';
 
-  /// Android emulyatorida kompyuterning `localhost` manzili — 10.0.2.2.
-  static const defaultServerUrl = String.fromEnvironment('API_URL', defaultValue: 'http://10.0.2.2:5080');
+  /// Ishlab turgan server. Mahalliy backend bilan ishlash uchun manzilni ilovada o'zgartiring
+  /// (Android emulyatorida kompyuterning `localhost`i — http://10.0.2.2:5080) yoki yig'ishda
+  /// `--dart-define=API_URL=...` bering.
+  static const defaultServerUrl = String.fromEnvironment(
+    'API_URL',
+    defaultValue: 'https://ilgor-uz-backend.onrender.com',
+  );
 
   final SharedPreferences _prefs;
 

@@ -41,7 +41,9 @@ flutter build apk           # Android uchun o'rnatish fayli (build/app/outputs/f
 
 Telefon backendga tarmoq orqali ulanadi, shuning uchun `localhost` ishlamaydi:
 
-- **Android emulyator** — `http://10.0.2.2:5080` (sukut bo'yicha shu; emulyatorda kompyuterning `localhost`i).
+- **Sukut bo'yicha** — ishlab turgan server: `https://ilgor-uz-backend.onrender.com` (hech narsa sozlash shart emas).
+  Tekin hostingda server 15 daqiqa so'rovsiz qolsa uxlaydi: birinchi kirish bir daqiqagacha cho'zilishi mumkin.
+- **Android emulyator + mahalliy backend** — `http://10.0.2.2:5080` (emulyatorda kompyuterning `localhost`i).
 - **Haqiqiy telefon** — kompyuterning tarmoqdagi manzili, masalan `http://192.168.1.10:5080`.
   Telefon va kompyuter bitta Wi-Fi da bo'lsin, backend esa barcha manzillarda tinglasin:
   `dotnet run --project src/IlgorUz.Api --urls http://0.0.0.0:5080` (Windows xavfsizlik devorida portni oching).

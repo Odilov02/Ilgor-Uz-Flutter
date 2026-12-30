@@ -20,11 +20,12 @@ Future<void> showServerDialog(BuildContext context) async {
             controller: controller,
             autofocus: true,
             keyboardType: TextInputType.url,
-            decoration: const InputDecoration(hintText: 'http://192.168.1.10:5080'),
+            decoration: const InputDecoration(hintText: AppConfig.defaultServerUrl),
           ),
           const SizedBox(height: 10),
           Text(
-            "Telefon va server bitta tarmoqda bo'lishi kerak. Emulyatorda: ${AppConfig.defaultServerUrl}",
+            "Bo'sh qoldirilsa — asosiy server (${AppConfig.defaultServerUrl}). "
+            "Mahalliy server uchun: emulyatorda http://10.0.2.2:5080, telefonda kompyuterning tarmoqdagi manzili.",
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ],
